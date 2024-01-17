@@ -1,0 +1,16 @@
+{
+	"name": "template-sap-kyma",
+	"version": "1.0.0",
+	"description": "Root Project for initial CAP Cds",
+	"repository": "https://github.com/grupoboticario/template-sap-kyma",
+	"license": "UNLICENSED",
+	"private": true,
+	"scripts": {
+		"start": "npm start --prefix app",
+		"build": "npm run build --prefix app && mbt build -p=cf",
+		"deploy-cf": "cf deploy mta_archives/btp-sd-autosalesorder_1.0.0.mtar --delete-services"
+	},
+	"engines": {
+		"node": "^16.15"
+	}
+}

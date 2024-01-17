@@ -1,0 +1,23 @@
+version: 2
+registries:
+  github-artifacts-npm:
+    type: npm-registry
+    url: https://npm.pkg.github.com/
+    token: ${{ secrets.GHA_PACKAGES }}
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: "monday"
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    labels:
+      - "npm dependencies"
+    registries:
+      - github-artifacts-npm
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"

@@ -1,0 +1,265 @@
+name: Develop
+on:
+  push:
+    branches:
+      - develop
+      - 'feature/**'
+      - 'fix/**'
+      - 'release/**'
+    paths-ignore:
+      - '**/*.md'
+      - '.scafflater/**'
+
+permissions: write-all
+
+env:
+  has_connectivity: false
+  has_destination: false
+  app_name: cpapp-template # IMPORTANTE: Trocar o nome do aplicativo aqui
+  aws_region: us-east-1
+  aws_role: arn:aws:iam::837663801964:role/github_actions-ecr_access
+  sm_aws_role: arn:aws:iam::837663801964:role/github_actions-secrets_access
+
+jobs:
+  
+  ci:
+    name: CI
+    runs-on: [self-hosted, vs-demanda-abastecimento] 
+    environment: ci
+    steps:
+      - uses: actions/checkout@v3
+        if: ${{ github.event_name == 'pull_request_target' }}
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/checkout@v3
+        if: ${{ github.event_name != 'pull_request_target' }}
+
+      - name: Setup Node 18
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Npm Install
+        run: npm install
+
+      - name: Add npm bin to PATH
+        run: |
+          echo "${{ github.workspace }}/node_modules/.bin" >> $GITHUB_PATH
+
+      - name: Cds Build
+        working-directory: ./app
+        run: cds build
+      
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v2
+        with:
+          platforms: linux/amd64
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build and export
+        uses: docker/build-push-action@v2
+        with:
+          context: .
+          load: true
+          tags: name/app:latest
+
+      - name: Configure AWS Credentials
+        if: github.event_name != 'pull_request_target'
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ env.aws_role }}
+          aws-region: us-east-1
+
+      - name: Create ECR repository
+        if: github.event_name != 'pull_request_target'
+        continue-on-error: true
+        run: >
+          aws ecr create-repository --repository-name ${{ env.app_name }} 
+          --image-scanning-configuration scanOnPush=true || 
+          echo 'ECR repository already exists'
+
+      - name: Set ECR policy
+        if: github.event_name != 'pull_request_target'
+        continue-on-error: true
+        run: >
+          aws ecr set-repository-policy --repository-name ${{ env.app_name }}  
+          --policy-text $(cat policy.txt) 
+          || echo 'Policy already set'
+      
+      - name: Login to Amazon ECR
+        if: github.event_name != 'pull_request_target'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Build and push
+        if: github.event_name != 'pull_request_target'
+        uses: docker/build-push-action@v2
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/${{ env.app_name }}:ci-v${{ github.run_number }}
+
+  cd_dev:
+    name: CD - DEV - KYMA
+    if: ${{ success() && github.event_name != 'pull_request_target' }}
+    needs: ci
+    runs-on: [self-hosted, vs-demanda-abastecimento]
+    environment: dev
+    steps:
+      - uses: actions/checkout@v3
+        if: ${{ github.event_name == 'pull_request_target' }}
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/checkout@v3
+        if: ${{ github.event_name != 'pull_request_target' }}
+
+      - name: Kubectl tool installer
+        uses: Azure/setup-kubectl@v2.1
+        with:
+          version: "v1.21.0"
+
+      - uses: azure/setup-helm@v2.1
+        if: hashFiles('helm/values.yaml') != ''
+        with:
+          version: "v3.8.2"
+
+      - name: Configure AWS Credentials
+        if: github.event_name != 'pull_request_target'
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ env.sm_aws_role }}
+          aws-region: us-east-1
+
+      - name: Read secrets from AWS Secrets Manager into environment variables
+        uses: bitovi/github-actions-aws-secrets-manager@v2.0.0
+        with:
+          secrets: |
+            KUBECONFIG_DEV
+          parse-json: false
+
+      - uses: azure/k8s-set-context@v1
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ env.KUBECONFIG_DEV }}
+
+      - name: Remove K8SCONFIG
+        run: |
+          kubectl cluster-info
+          echo 'K8SCONFIG=' >> $GITHUB_ENV
+
+      - name: Kubectl create namespace
+        continue-on-error: true
+        run: kubectl create ns ${{ env.app_name }}
+    
+      - name: Kubectl label injection
+        continue-on-error: true
+        run: kubectl label namespaces ${{ env.app_name }} istio-injection=enabled
+
+      - name: Create Secret
+        uses: azure/k8s-create-secret@v2
+        with:
+          namespace: ${{ env.app_name }}
+          secret-type: 'Opaque'
+          secret-name: '${{ env.app_name }}-db'
+          data: ${{ secrets.SECRET_VALUE_DEV }}
+
+      - name: Create Secret Variables Env
+        uses: azure/k8s-create-secret@v2
+        with:
+          namespace: ${{ env.app_name }}
+          secret-type: 'Opaque'
+          secret-name: '${{ env.app_name }}-kyma-secret'
+          data: ${{ secrets.SECRET_URL_DEV }}
+
+      # Prepare deployments
+      - name: Render Deployment YAML
+        uses: nowactions/envsubst@v1
+        with:
+          input: ./deployment/deployment.yaml.tpl
+          output: ./deployment/deployment.yaml
+        env:
+          NAME_APP: ${{ env.app_name }}
+      
+      - name: Render XSUAA YAML
+        uses: nowactions/envsubst@v1
+        with:
+          input: ./deployment/serviceInstances/authentication.yaml.tpl
+          output: ./deployment/authentication.yaml
+        env:
+          NAME_APP: ${{ env.app_name }}
+          CLUSTER_URL: ${{ secrets.CLUSTER_DOMAIN_DEV }}
+      
+      - name: Render ApiRule YAML
+        uses: nowactions/envsubst@v1
+        with:
+          input: ./deployment/apirule.yaml.tpl
+          output: ./deployment/apirule.yaml
+        env:
+          NAME_APP: ${{ env.app_name }}
+      
+      # If is need onpremise.
+      - name: Render Connectivity YAML
+        if: env.has_connectivity == 'true'
+        uses: nowactions/envsubst@v1
+        with:
+          input: ./deployment/serviceInstances/connectivity.yaml.tpl
+          output: ./deployment/connectivity.yaml
+        env:
+          NAME_APP: ${{ env.app_name }}
+      
+      # If is need destination.
+      - name: Render Destination YAML
+        if: env.has_destination == 'true'
+        uses: nowactions/envsubst@v1
+        with:
+          input: ./deployment/serviceInstances/destination.yaml.tpl
+          output: ./deployment/destination.yaml
+        env:
+          NAME_APP: ${{ env.app_name }}
+
+      # Deploy connectitvity if this required.
+      - name: Deploy Connectivity
+        if: env.has_connectivity == 'true'
+        uses: Azure/k8s-deploy@v3.1
+        with:
+          action: deploy 
+          namespace: ${{ env.app_name }}
+          manifests: |
+            deployment/connectivity.yaml
+          strategy: none
+
+      # Deploy destination if this required.
+      - name: Deploy Destination
+        if: env.has_destination == 'true'
+        uses: Azure/k8s-deploy@v3.1
+        with:
+          action: deploy 
+          namespace: ${{ env.app_name }}
+          manifests: |
+            deployment/destination.yaml
+          strategy: none
+      
+      # Deploy Normal
+
+      - uses: Azure/k8s-deploy@v3.1
+        with:
+          action: deploy 
+          namespace: ${{ env.app_name }}
+          manifests: |
+            deployment/authentication.yaml
+            deployment/deployment.yaml
+            deployment/apirule.yaml
+          images: |
+            837663801964.dkr.ecr.us-east-1.amazonaws.com/${{ env.app_name }}:ci-v${{ github.run_number }}
+          imagepullsecrets: |
+            aws-ecr-auth
+          strategy: none
+      
+      - name: App install
+        if: hashFiles('helm/values.yaml') != ''
+        run: helm upgrade -i ${{ env.app_name }} ${{ github.workspace }}/./helm -n ${{ env.app_name }}
+
