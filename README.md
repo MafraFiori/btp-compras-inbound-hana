@@ -1,5 +1,3 @@
-# Template Sap-kyma
+# Btp Compras Inbound Ibp
 
-Template para deploy no kyma. 
-Referência:
-[Tutorial-deploy](http://sap-samples.github.io/cloud-cap-risk-management)
+IBP Inbound de Ordens de Compras

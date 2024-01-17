@@ -1,0 +1,20 @@
+metadata:
+  tags:
+    - github
+    - generic
+  name: btp-compras-inbound-ibp
+  description: IBP Inbound de Ordens de Compras
+  annotations:
+    github.com/project-slug: grupoboticario/dea-s4-tech-btp-compras-inbound-ibp
+    github.com/team-slug: grupoboticario/s-4hana-exed-external
+    argocd/app-selector: app=btp-compras-inbound-ibp
+    argocd/proxy-url: /argocd/demanda-abastecimento
+    newrelic/entity-name: btp-compras-inbound-ibp
+spec:
+  lifecycle: experimental
+  type: service
+  owner: s-4hana-exed-external
+  system: s4-tech
+  domain: demanda-abastecimento
+apiVersion: backstage.io/v1alpha1
+kind: Component

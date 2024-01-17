@@ -1,23 +1,33 @@
 version: 2
+
 registries:
-  github-artifacts-npm:
+  aws-ecr-docker:
+    type: docker-registry
+    url: 414700354900.dkr.ecr.us-east-1.amazonaws.com
+    username: ${{ secrets.CORE_SHR_ECR_AWS_ACCESS_KEY_ID }}
+    password: ${{ secrets.CORE_SHR_ECR_AWS_ACCESS_SECRET_KEY }}
+  github-packages-npm:
     type: npm-registry
-    url: https://npm.pkg.github.com/
+    url: https://npm.pkg.github.com
     token: ${{ secrets.GHA_PACKAGES }}
+
 updates:
-  - package-ecosystem: npm
-    directory: "/"
+  - package-ecosystem: docker
+    directory: /dockerfiles
+    open-pull-requests-limit: 10
+    registries:
+      - aws-ecr-docker
     schedule:
       interval: weekly
-      day: "monday"
+  - package-ecosystem: github-actions
+    directory: /
     open-pull-requests-limit: 10
-    versioning-strategy: increase
-    labels:
-      - "npm dependencies"
-    registries:
-      - github-artifacts-npm
-  - package-ecosystem: "github-actions"
-    directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    open-pull-requests-limit: 10
+    registries:
+      - github-packages-npm
+    schedule:
+      interval: weekly

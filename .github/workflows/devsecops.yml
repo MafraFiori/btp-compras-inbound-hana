@@ -1,8 +1,8 @@
 run-name: DevSecOps
 
-on: 
+on:
   workflow_dispatch:
-  push: 
+  push:
     branches:
       - main
   pull_request:

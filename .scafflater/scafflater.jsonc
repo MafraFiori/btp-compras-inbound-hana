@@ -1,0 +1,879 @@
+{
+  "templates": [
+    {
+      "name": "alquimia-template-base-legacy",
+      "version": "1.0.0",
+      "source": {
+        "name": "github",
+        "key": "https://github.com/grupoboticario/alquimia-template-base-legacy",
+        "options": {
+          "baseUrl": "https://github.com",
+          "baseUrlApi": "https://api.github.com"
+        }
+      },
+      "parameters": {
+        "bucketSuffix": "6j8a3",
+        "sonarOrganization": "gboticario",
+        "cloudProviderTemplateName": "alquimia-template-crossplane-aws",
+        "githubUser": {
+          "picture": "https://avatars.githubusercontent.com/u/152325475?v=4",
+          "displayName": "MoscaBoticario",
+          "email": "MoscaBoticario@users.noreply.github.com"
+        },
+        "domain": "demanda-abastecimento",
+        "templateName": "template-sap-kyma",
+        "system": "s4-tech",
+        "team": "s-4hana-exed-external",
+        "component": "btp-compras-inbound-ibp",
+        "componentDescription": "IBP Inbound de Ordens de Compras",
+        "sonarProjects": [
+          "dea-s4-tech-btp-compras-inbound-ibp"
+        ],
+        "github": {
+          "apiUrl": "https://api.github.com",
+          "orgName": "grupoboticario",
+          "orgUrl": "https://github.com/grupoboticario",
+          "allowedOrganizations": "[\"belezanaweb\", \"grupoboticario\"]",
+          "repoName": "dea-s4-tech-btp-compras-inbound-ibp",
+          "repoUrl": "https://github.com/grupoboticario/dea-s4-tech-btp-compras-inbound-ibp"
+        },
+        "lifecycle": "experimental",
+        "argocdAppSelector": "btp-compras-inbound-ibp",
+        "newRelicEntityName": "btp-compras-inbound-ibp",
+        "domainInfo": {
+          "name": "demanda-abastecimento",
+          "acronym": "dea",
+          "description": "VS de Demanda e Abastecimento",
+          "serverlessBackendHostedZoneId": "Z1NEFL80AFKMHP",
+          "github": {
+            "team": "vs-demanda-e-abastecimento",
+            "devops-team": "sq-devops-dea-ped",
+            "runner-group": "vs-demanda-abastecimento"
+          },
+          "argocd": {
+            "url": "https://argocd.demanda-abastecimento.grupoboticario.digital"
+          },
+          "crossplane": {
+            "dev": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "hml": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "prd": {
+              "awsProviderVersion": "v0.26.1"
+            }
+          },
+          "helm-charts": {
+            "gb-app": {
+              "dev": {
+                "revision": "gb-app-0.4.6"
+              },
+              "hml": {
+                "revision": "gb-app-0.2.17"
+              },
+              "prd": {
+                "revision": "gb-app-0.2.17"
+              }
+            },
+            "gb-infra": {
+              "dev": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "hml": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "prd": {
+                "revision": "gb-infra-0.1.118"
+              }
+            }
+          },
+          "aws": {
+            "dev": {
+              "account-id": "878993266516",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:global/webacl/acl-frontend/a9c0d821-5e53-4c69-92de-e9086f88b84a",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:regional/webacl/acl-backend/c94e0657-3d02-4e76-a733-471da12a73f2"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-dev",
+                    "oidc": "CE6367CA089638C909C2611267C02890"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E2DINCE0PKCKTF"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-08a7c42d47f2202b8",
+                "rds-instance-postgres": "sg-08a7c42d47f2202b8",
+                "lambda-internal": "sg-08db5034f27c47f6a"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0cfc4ff2dfacc97db",
+                  "subnet-2": "subnet-09a6097b69a94b5c4"
+                }
+              }
+            },
+            "hml": {
+              "account-id": "011464804737",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:global/webacl/acl-frontend/dfb9bd67-e457-443a-9c45-ee45e2b93445",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:regional/webacl/acl-backend/be6696c5-ac0f-4c83-9af3-ca5bd4c470fa"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-hml",
+                    "oidc": "D77AEAF45576D64CD6A6210881DE9D4B"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E17MCLJYXS5FUK"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-02a317df96fb0e31a",
+                "rds-instance-postgres": "sg-02a317df96fb0e31a",
+                "lambda-internal": "sg-01e7e5403c1d7b457"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0f6407f091757b30e",
+                  "subnet-2": "subnet-00f44097a8cdac5cf",
+                  "subnet-3": "subnet-00f17d67b578813b6"
+                }
+              }
+            },
+            "prd": {
+              "account-id": "512324205453",
+              "kms-cmk-arn": "arn:aws:kms:us-east-1:154548531805:key/mrk-e5646f2e1bc04c1db2eceea0095bcbca",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:global/webacl/acl-frontend/df0b69e3-6346-4061-ba26-190845f2f149",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:regional/webacl/acl-backend/25c3038e-0cc5-4c8f-b296-46839ecc756e"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-prd",
+                    "oidc": "24D224BD0931EB949F4281D1F1E5305C"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "EJPY83L8Z3SJD"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-07dc2dd943d2d4c88",
+                "rds-instance-postgres": "sg-07dc2dd943d2d4c88",
+                "lambda-internal": "sg-018b98e91bfd2dd99"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0d0be01db7bfec2f3",
+                  "subnet-2": "subnet-04e144aaeeb5eb3a6",
+                  "subnet-3": "subnet-0d0e729ca35754158"
+                }
+              }
+            },
+            "shr": {
+              "account-id": "004112436584",
+              "default-region": "us-east-1"
+            }
+          },
+          "newrelic": {
+            "trusted-account-key": "3080127",
+            "dev": {
+              "account-id": "3291927"
+            },
+            "hml": {
+              "account-id": "3291928"
+            },
+            "prd": {
+              "account-id": "3291929"
+            },
+            "shr": {
+              "account-id": "3291930"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "alquimia-template-github",
+      "version": "0.0.1",
+      "source": {
+        "name": "github",
+        "key": "https://github.com/grupoboticario/alquimia-template-github",
+        "options": {
+          "baseUrl": "https://github.com",
+          "baseUrlApi": "https://api.github.com"
+        }
+      },
+      "parameters": {
+        "bucketSuffix": "6j8a3",
+        "sonarOrganization": "gboticario",
+        "cloudProviderTemplateName": "alquimia-template-crossplane-aws",
+        "githubUser": {
+          "picture": "https://avatars.githubusercontent.com/u/152325475?v=4",
+          "displayName": "MoscaBoticario",
+          "email": "MoscaBoticario@users.noreply.github.com"
+        },
+        "domain": "demanda-abastecimento",
+        "templateName": "template-sap-kyma",
+        "system": "s4-tech",
+        "team": "s-4hana-exed-external",
+        "component": "btp-compras-inbound-ibp",
+        "componentDescription": "IBP Inbound de Ordens de Compras",
+        "sonarProjects": [
+          "dea-s4-tech-btp-compras-inbound-ibp"
+        ],
+        "github": {
+          "apiUrl": "https://api.github.com",
+          "orgName": "grupoboticario",
+          "orgUrl": "https://github.com/grupoboticario",
+          "allowedOrganizations": "[\"belezanaweb\", \"grupoboticario\"]",
+          "repoName": "dea-s4-tech-btp-compras-inbound-ibp",
+          "repoUrl": "https://github.com/grupoboticario/dea-s4-tech-btp-compras-inbound-ibp"
+        },
+        "lifecycle": "experimental",
+        "argocdAppSelector": "btp-compras-inbound-ibp",
+        "newRelicEntityName": "btp-compras-inbound-ibp",
+        "domainInfo": {
+          "name": "demanda-abastecimento",
+          "acronym": "dea",
+          "description": "VS de Demanda e Abastecimento",
+          "serverlessBackendHostedZoneId": "Z1NEFL80AFKMHP",
+          "github": {
+            "team": "vs-demanda-e-abastecimento",
+            "devops-team": "sq-devops-dea-ped",
+            "runner-group": "vs-demanda-abastecimento"
+          },
+          "argocd": {
+            "url": "https://argocd.demanda-abastecimento.grupoboticario.digital"
+          },
+          "crossplane": {
+            "dev": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "hml": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "prd": {
+              "awsProviderVersion": "v0.26.1"
+            }
+          },
+          "helm-charts": {
+            "gb-app": {
+              "dev": {
+                "revision": "gb-app-0.4.6"
+              },
+              "hml": {
+                "revision": "gb-app-0.2.17"
+              },
+              "prd": {
+                "revision": "gb-app-0.2.17"
+              }
+            },
+            "gb-infra": {
+              "dev": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "hml": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "prd": {
+                "revision": "gb-infra-0.1.118"
+              }
+            }
+          },
+          "aws": {
+            "dev": {
+              "account-id": "878993266516",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:global/webacl/acl-frontend/a9c0d821-5e53-4c69-92de-e9086f88b84a",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:regional/webacl/acl-backend/c94e0657-3d02-4e76-a733-471da12a73f2"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-dev",
+                    "oidc": "CE6367CA089638C909C2611267C02890"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E2DINCE0PKCKTF"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-08a7c42d47f2202b8",
+                "rds-instance-postgres": "sg-08a7c42d47f2202b8",
+                "lambda-internal": "sg-08db5034f27c47f6a"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0cfc4ff2dfacc97db",
+                  "subnet-2": "subnet-09a6097b69a94b5c4"
+                }
+              }
+            },
+            "hml": {
+              "account-id": "011464804737",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:global/webacl/acl-frontend/dfb9bd67-e457-443a-9c45-ee45e2b93445",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:regional/webacl/acl-backend/be6696c5-ac0f-4c83-9af3-ca5bd4c470fa"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-hml",
+                    "oidc": "D77AEAF45576D64CD6A6210881DE9D4B"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E17MCLJYXS5FUK"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-02a317df96fb0e31a",
+                "rds-instance-postgres": "sg-02a317df96fb0e31a",
+                "lambda-internal": "sg-01e7e5403c1d7b457"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0f6407f091757b30e",
+                  "subnet-2": "subnet-00f44097a8cdac5cf",
+                  "subnet-3": "subnet-00f17d67b578813b6"
+                }
+              }
+            },
+            "prd": {
+              "account-id": "512324205453",
+              "kms-cmk-arn": "arn:aws:kms:us-east-1:154548531805:key/mrk-e5646f2e1bc04c1db2eceea0095bcbca",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:global/webacl/acl-frontend/df0b69e3-6346-4061-ba26-190845f2f149",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:regional/webacl/acl-backend/25c3038e-0cc5-4c8f-b296-46839ecc756e"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-prd",
+                    "oidc": "24D224BD0931EB949F4281D1F1E5305C"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "EJPY83L8Z3SJD"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-07dc2dd943d2d4c88",
+                "rds-instance-postgres": "sg-07dc2dd943d2d4c88",
+                "lambda-internal": "sg-018b98e91bfd2dd99"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0d0be01db7bfec2f3",
+                  "subnet-2": "subnet-04e144aaeeb5eb3a6",
+                  "subnet-3": "subnet-0d0e729ca35754158"
+                }
+              }
+            },
+            "shr": {
+              "account-id": "004112436584",
+              "default-region": "us-east-1"
+            }
+          },
+          "newrelic": {
+            "trusted-account-key": "3080127",
+            "dev": {
+              "account-id": "3291927"
+            },
+            "hml": {
+              "account-id": "3291928"
+            },
+            "prd": {
+              "account-id": "3291929"
+            },
+            "shr": {
+              "account-id": "3291930"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "alquimia-template-backstage",
+      "version": "1.0.0",
+      "source": {
+        "name": "github",
+        "key": "https://github.com/grupoboticario/alquimia-template-backstage",
+        "options": {
+          "baseUrl": "https://github.com",
+          "baseUrlApi": "https://api.github.com"
+        }
+      },
+      "parameters": {
+        "bucketSuffix": "6j8a3",
+        "sonarOrganization": "gboticario",
+        "cloudProviderTemplateName": "alquimia-template-crossplane-aws",
+        "githubUser": {
+          "picture": "https://avatars.githubusercontent.com/u/152325475?v=4",
+          "displayName": "MoscaBoticario",
+          "email": "MoscaBoticario@users.noreply.github.com"
+        },
+        "domain": "demanda-abastecimento",
+        "templateName": "template-sap-kyma",
+        "system": "s4-tech",
+        "team": "s-4hana-exed-external",
+        "component": "btp-compras-inbound-ibp",
+        "componentDescription": "IBP Inbound de Ordens de Compras",
+        "sonarProjects": [
+          "dea-s4-tech-btp-compras-inbound-ibp"
+        ],
+        "github": {
+          "apiUrl": "https://api.github.com",
+          "orgName": "grupoboticario",
+          "orgUrl": "https://github.com/grupoboticario",
+          "allowedOrganizations": "[\"belezanaweb\", \"grupoboticario\"]",
+          "repoName": "dea-s4-tech-btp-compras-inbound-ibp",
+          "repoUrl": "https://github.com/grupoboticario/dea-s4-tech-btp-compras-inbound-ibp"
+        },
+        "lifecycle": "experimental",
+        "argocdAppSelector": "btp-compras-inbound-ibp",
+        "newRelicEntityName": "btp-compras-inbound-ibp",
+        "domainInfo": {
+          "name": "demanda-abastecimento",
+          "acronym": "dea",
+          "description": "VS de Demanda e Abastecimento",
+          "serverlessBackendHostedZoneId": "Z1NEFL80AFKMHP",
+          "github": {
+            "team": "vs-demanda-e-abastecimento",
+            "devops-team": "sq-devops-dea-ped",
+            "runner-group": "vs-demanda-abastecimento"
+          },
+          "argocd": {
+            "url": "https://argocd.demanda-abastecimento.grupoboticario.digital"
+          },
+          "crossplane": {
+            "dev": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "hml": {
+              "awsProviderVersion": "v0.26.1"
+            },
+            "prd": {
+              "awsProviderVersion": "v0.26.1"
+            }
+          },
+          "helm-charts": {
+            "gb-app": {
+              "dev": {
+                "revision": "gb-app-0.4.6"
+              },
+              "hml": {
+                "revision": "gb-app-0.2.17"
+              },
+              "prd": {
+                "revision": "gb-app-0.2.17"
+              }
+            },
+            "gb-infra": {
+              "dev": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "hml": {
+                "revision": "gb-infra-0.1.118"
+              },
+              "prd": {
+                "revision": "gb-infra-0.1.118"
+              }
+            }
+          },
+          "aws": {
+            "dev": {
+              "account-id": "878993266516",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:global/webacl/acl-frontend/a9c0d821-5e53-4c69-92de-e9086f88b84a",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:regional/webacl/acl-backend/c94e0657-3d02-4e76-a733-471da12a73f2"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-dev",
+                    "oidc": "CE6367CA089638C909C2611267C02890"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E2DINCE0PKCKTF"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-08a7c42d47f2202b8",
+                "rds-instance-postgres": "sg-08a7c42d47f2202b8",
+                "lambda-internal": "sg-08db5034f27c47f6a"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0cfc4ff2dfacc97db",
+                  "subnet-2": "subnet-09a6097b69a94b5c4"
+                }
+              }
+            },
+            "hml": {
+              "account-id": "011464804737",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:global/webacl/acl-frontend/dfb9bd67-e457-443a-9c45-ee45e2b93445",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:regional/webacl/acl-backend/be6696c5-ac0f-4c83-9af3-ca5bd4c470fa"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-hml",
+                    "oidc": "D77AEAF45576D64CD6A6210881DE9D4B"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "E17MCLJYXS5FUK"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-02a317df96fb0e31a",
+                "rds-instance-postgres": "sg-02a317df96fb0e31a",
+                "lambda-internal": "sg-01e7e5403c1d7b457"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0f6407f091757b30e",
+                  "subnet-2": "subnet-00f44097a8cdac5cf",
+                  "subnet-3": "subnet-00f17d67b578813b6"
+                }
+              }
+            },
+            "prd": {
+              "account-id": "512324205453",
+              "kms-cmk-arn": "arn:aws:kms:us-east-1:154548531805:key/mrk-e5646f2e1bc04c1db2eceea0095bcbca",
+              "default-region": "us-east-1",
+              "waf": {
+                "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:global/webacl/acl-frontend/df0b69e3-6346-4061-ba26-190845f2f149",
+                "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:regional/webacl/acl-backend/25c3038e-0cc5-4c8f-b296-46839ecc756e"
+              },
+              "eks": {
+                "clusters": {
+                  "default": {
+                    "name": "eks-dea-prd",
+                    "oidc": "24D224BD0931EB949F4281D1F1E5305C"
+                  }
+                }
+              },
+              "cloudfront": {
+                "oai": "EJPY83L8Z3SJD"
+              },
+              "security-groups": {
+                "rds-instance-mysql": "sg-07dc2dd943d2d4c88",
+                "rds-instance-postgres": "sg-07dc2dd943d2d4c88",
+                "lambda-internal": "sg-018b98e91bfd2dd99"
+              },
+              "subnets": {
+                "private": {
+                  "subnet-1": "subnet-0d0be01db7bfec2f3",
+                  "subnet-2": "subnet-04e144aaeeb5eb3a6",
+                  "subnet-3": "subnet-0d0e729ca35754158"
+                }
+              }
+            },
+            "shr": {
+              "account-id": "004112436584",
+              "default-region": "us-east-1"
+            }
+          },
+          "newrelic": {
+            "trusted-account-key": "3080127",
+            "dev": {
+              "account-id": "3291927"
+            },
+            "hml": {
+              "account-id": "3291928"
+            },
+            "prd": {
+              "account-id": "3291929"
+            },
+            "shr": {
+              "account-id": "3291930"
+            }
+          }
+        },
+        "sonar": {
+          "organization": "gboticario",
+          "projectVersion": "0.0.1",
+          "language": "other",
+          "sourceEncoding": "UTF-8",
+          "test": {
+            "inclusions": "test/**,src/**/*.test.js"
+          },
+          "exclusions": "resource/**,test/**,src/**/*.test.js,newrelic.js,jest.config.js",
+          "javascript": {
+            "lcov": {
+              "reportPaths": "coverage/lcov.info"
+            }
+          }
+        },
+        "resources": {
+          "cpu": "80m",
+          "memory": "80Mi"
+        }
+      },
+      "partials": [
+        {
+          "name": "catalog:configure",
+          "parameters": {
+            "component": "btp-compras-inbound-ibp",
+            "componentDescription": "IBP Inbound de Ordens de Compras",
+            "domain": "demanda-abastecimento",
+            "system": "s4-tech",
+            "team": "s-4hana-exed-external",
+            "bucketSuffix": "6j8a3",
+            "sonarOrganization": "gboticario",
+            "cloudProviderTemplateName": "alquimia-template-crossplane-aws",
+            "githubUser": {
+              "picture": "https://avatars.githubusercontent.com/u/152325475?v=4",
+              "displayName": "MoscaBoticario",
+              "email": "MoscaBoticario@users.noreply.github.com"
+            },
+            "templateName": "template-sap-kyma",
+            "sonarProjects": [
+              "dea-s4-tech-btp-compras-inbound-ibp"
+            ],
+            "github": {
+              "apiUrl": "https://api.github.com",
+              "orgName": "grupoboticario",
+              "orgUrl": "https://github.com/grupoboticario",
+              "allowedOrganizations": "[\"belezanaweb\", \"grupoboticario\"]",
+              "repoName": "dea-s4-tech-btp-compras-inbound-ibp",
+              "repoUrl": "https://github.com/grupoboticario/dea-s4-tech-btp-compras-inbound-ibp"
+            },
+            "lifecycle": "experimental",
+            "argocdAppSelector": "btp-compras-inbound-ibp",
+            "newRelicEntityName": "btp-compras-inbound-ibp",
+            "domainInfo": {
+              "name": "demanda-abastecimento",
+              "acronym": "dea",
+              "description": "VS de Demanda e Abastecimento",
+              "backstage": {},
+              "serverlessBackendHostedZoneId": "Z1NEFL80AFKMHP",
+              "github": {
+                "team": "vs-demanda-e-abastecimento",
+                "devops-team": "sq-devops-dea-ped",
+                "runner-group": "vs-demanda-abastecimento"
+              },
+              "argocd": {
+                "url": "https://argocd.demanda-abastecimento.grupoboticario.digital"
+              },
+              "crossplane": {
+                "dev": {
+                  "awsProviderVersion": "v0.26.1"
+                },
+                "hml": {
+                  "awsProviderVersion": "v0.26.1"
+                },
+                "prd": {
+                  "awsProviderVersion": "v0.26.1"
+                }
+              },
+              "helm-charts": {
+                "gb-app": {
+                  "dev": {
+                    "revision": "gb-app-0.4.6"
+                  },
+                  "hml": {
+                    "revision": "gb-app-0.2.17"
+                  },
+                  "prd": {
+                    "revision": "gb-app-0.2.17"
+                  }
+                },
+                "gb-infra": {
+                  "dev": {
+                    "revision": "gb-infra-0.1.118"
+                  },
+                  "hml": {
+                    "revision": "gb-infra-0.1.118"
+                  },
+                  "prd": {
+                    "revision": "gb-infra-0.1.118"
+                  }
+                }
+              },
+              "aws": {
+                "dev": {
+                  "account-id": "878993266516",
+                  "default-region": "us-east-1",
+                  "waf": {
+                    "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:global/webacl/acl-frontend/a9c0d821-5e53-4c69-92de-e9086f88b84a",
+                    "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:878993266516:regional/webacl/acl-backend/c94e0657-3d02-4e76-a733-471da12a73f2"
+                  },
+                  "eks": {
+                    "clusters": {
+                      "default": {
+                        "name": "eks-dea-dev",
+                        "oidc": "CE6367CA089638C909C2611267C02890"
+                      }
+                    }
+                  },
+                  "cloudfront": {
+                    "oai": "E2DINCE0PKCKTF"
+                  },
+                  "security-groups": {
+                    "rds-instance-mysql": "sg-08a7c42d47f2202b8",
+                    "rds-instance-postgres": "sg-08a7c42d47f2202b8",
+                    "lambda-internal": "sg-08db5034f27c47f6a"
+                  },
+                  "subnets": {
+                    "private": {
+                      "subnet-1": "subnet-0cfc4ff2dfacc97db",
+                      "subnet-2": "subnet-09a6097b69a94b5c4"
+                    }
+                  }
+                },
+                "hml": {
+                  "account-id": "011464804737",
+                  "default-region": "us-east-1",
+                  "waf": {
+                    "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:global/webacl/acl-frontend/dfb9bd67-e457-443a-9c45-ee45e2b93445",
+                    "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:011464804737:regional/webacl/acl-backend/be6696c5-ac0f-4c83-9af3-ca5bd4c470fa"
+                  },
+                  "eks": {
+                    "clusters": {
+                      "default": {
+                        "name": "eks-dea-hml",
+                        "oidc": "D77AEAF45576D64CD6A6210881DE9D4B"
+                      }
+                    }
+                  },
+                  "cloudfront": {
+                    "oai": "E17MCLJYXS5FUK"
+                  },
+                  "security-groups": {
+                    "rds-instance-mysql": "sg-02a317df96fb0e31a",
+                    "rds-instance-postgres": "sg-02a317df96fb0e31a",
+                    "lambda-internal": "sg-01e7e5403c1d7b457"
+                  },
+                  "subnets": {
+                    "private": {
+                      "subnet-1": "subnet-0f6407f091757b30e",
+                      "subnet-2": "subnet-00f44097a8cdac5cf",
+                      "subnet-3": "subnet-00f17d67b578813b6"
+                    }
+                  }
+                },
+                "prd": {
+                  "account-id": "512324205453",
+                  "kms-cmk-arn": "arn:aws:kms:us-east-1:154548531805:key/mrk-e5646f2e1bc04c1db2eceea0095bcbca",
+                  "default-region": "us-east-1",
+                  "waf": {
+                    "webAclFrontendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:global/webacl/acl-frontend/df0b69e3-6346-4061-ba26-190845f2f149",
+                    "webAclBackendDefaultArn": "arn:aws:wafv2:us-east-1:512324205453:regional/webacl/acl-backend/25c3038e-0cc5-4c8f-b296-46839ecc756e"
+                  },
+                  "eks": {
+                    "clusters": {
+                      "default": {
+                        "name": "eks-dea-prd",
+                        "oidc": "24D224BD0931EB949F4281D1F1E5305C"
+                      }
+                    }
+                  },
+                  "cloudfront": {
+                    "oai": "EJPY83L8Z3SJD"
+                  },
+                  "security-groups": {
+                    "rds-instance-mysql": "sg-07dc2dd943d2d4c88",
+                    "rds-instance-postgres": "sg-07dc2dd943d2d4c88",
+                    "lambda-internal": "sg-018b98e91bfd2dd99"
+                  },
+                  "subnets": {
+                    "private": {
+                      "subnet-1": "subnet-0d0be01db7bfec2f3",
+                      "subnet-2": "subnet-04e144aaeeb5eb3a6",
+                      "subnet-3": "subnet-0d0e729ca35754158"
+                    }
+                  }
+                },
+                "shr": {
+                  "account-id": "004112436584",
+                  "default-region": "us-east-1"
+                }
+              },
+              "newrelic": {
+                "trusted-account-key": "3080127",
+                "dev": {
+                  "account-id": "3291927"
+                },
+                "hml": {
+                  "account-id": "3291928"
+                },
+                "prd": {
+                  "account-id": "3291929"
+                },
+                "shr": {
+                  "account-id": "3291930"
+                }
+              }
+            },
+            "sonar": {
+              "organization": "gboticario",
+              "projectVersion": "0.0.1",
+              "language": "other",
+              "sourceEncoding": "UTF-8",
+              "test": {
+                "inclusions": "test/**,src/**/*.test.js"
+              },
+              "exclusions": "resource/**,test/**,src/**/*.test.js,newrelic.js,jest.config.js",
+              "javascript": {
+                "lcov": {
+                  "reportPaths": "coverage/lcov.info"
+                }
+              }
+            },
+            "resources": {
+              "cpu": "80m",
+              "memory": "80Mi"
+            },
+            "probe": {}
+          }
+        }
+      ]
+    }
+  ],
+  "globalParameters": [
+    {
+      "name": "component",
+      "value": "btp-compras-inbound-ibp"
+    },
+    {
+      "name": "componentDescription",
+      "value": "IBP Inbound de Ordens de Compras"
+    },
+    {
+      "name": "domain",
+      "value": "demanda-abastecimento"
+    },
+    {
+      "name": "system",
+      "value": "s4-tech"
+    },
+    {
+      "name": "team",
+      "value": "s-4hana-exed-external"
+    }
+  ]
+}
