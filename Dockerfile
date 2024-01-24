@@ -1,12 +1,30 @@
-# Dockerfile commented to break the pipeline on the initial commit trigger
-# FROM node:12-slim
+# build
+FROM node:20-slim AS builder
+WORKDIR /app
 
-# WORKDIR /usr/src/app
-# COPY gen/srv .
-# RUN npm install
-# COPY app app/
-# RUN find app -name '*.cds' | xargs rm -f
+COPY package*.json ./
+COPY .cdsrc.json ./
 
-# EXPOSE 4004
-# USER node
-# CMD [ "npm", "start" ]
+RUN npm ci --only=production
+RUN npm prune --production
+
+RUN rm -f .npmrc
+
+COPY . ./
+
+RUN npm run build
+
+# release
+FROM node:20-slim
+WORKDIR /app
+
+# env vars
+ENV NODE_ENV=production
+# copy
+COPY --from=builder /app/newrelic.js /app/
+COPY --from=builder /app/node_modules /app/node_modules
+COPY --from=builder /app/gen/src /app/
+
+# run
+EXPOSE 4004
+CMD [ "npm", "start"]

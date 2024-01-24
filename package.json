@@ -1,16 +1,44 @@
 {
-	"name": "template-sap-kyma",
-	"version": "1.0.0",
-	"description": "Root Project for initial CAP Cds",
-	"repository": "https://github.com/grupoboticario/template-sap-kyma",
-	"license": "UNLICENSED",
-	"private": true,
-	"scripts": {
-		"start": "npm start --prefix app",
-		"build": "npm run build --prefix app && mbt build -p=cf",
-		"deploy-cf": "cf deploy mta_archives/btp-sd-autosalesorder_1.0.0.mtar --delete-services"
-	},
-	"engines": {
-		"node": "^16.15"
-	}
+  "name": "btp-compras-inbound-hana",
+  "version": "1.0.0",
+  "description": "Integration to create from IBP to S/4HANA",
+  "repository": "https://github.com/grupoboticario/btp-compras-inbound-hana/tree/main/",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@newrelic/winston-enricher": "^4.0.1",
+    "@sap-cloud-sdk/connectivity": "^3.7.0",
+    "@sap-cloud-sdk/http-client": "^3.7.0",
+    "@sap/cds": "^7",
+    "@sap/cds-dk": "^7.3.2",
+    "@sap/cds-hana": "^2",
+    "@sap/xsenv": "^4.0.0",
+    "@sap/xssec": "^3",
+    "express": "^4",
+    "newrelic": "^11.5.0",
+    "passport": "^0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^1",
+    "@techdocs/cli": "^0.8.16"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "test": "echo \"Error: no test specified\" && exit 0",
+    "build": "cds build --production",
+    "build-cf": "cds build --production && mbt build -p=cf",
+    "deploy-cf": "cf deploy mta_archives/btp-ibp-integration-purchaseorder_1.0.0.mtar",
+    "techdocs:help": "techdocs-cli --help",
+    "techdocs:generate": "techdocs-cli generate",
+    "techdocs:publish": "techdocs-cli publish",
+    "techdocs:serve:mkdocs": "techdocs-cli serve:mkdocs --no-docker",
+    "techdocs:serve": "techdocs-cli serve --no-docker",
+    "techdocs:mkdocs": "mkdocs serve"
+  },
+  "cds": {
+    "requires": {
+      "db": "hana"
+    }
+  }
 }

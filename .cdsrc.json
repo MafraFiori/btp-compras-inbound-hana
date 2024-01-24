@@ -1,0 +1,22 @@
+{
+    "requires": {
+        "auth": {
+            "kind": "basic-auth",
+            "users": {
+                "kyma": {
+                    "password": "kyma"
+                }
+            },
+            "[production]": {
+                "kind": "xsuaa"
+            }
+        }
+    },
+    "hana": {
+        "deploy-format": "hdbtable"
+    },
+    "folders": {
+        "db": "src/db/",
+        "srv": "src/"
+    }
+}
