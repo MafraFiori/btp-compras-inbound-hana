@@ -1,14 +1,28 @@
 namespace Btp.ibp.compras.inbound;
 
-entity SaidaComprasInbound {   
-    prdid: String(18);
-    locfr: String(4);
-    locid: String(4);
-    tinvalid: String(1);
-    tleadtime: String(1);
-    custo: String(10);
-    periodenddate: Date;
-    ratio: String(3);
+@cds.persistence.exists
+entity SaidaComprasInbound {
+  key periodenddate : String(8);
+  key perioddesc    : String(100);
+  key matnr         : Material;
+  key werks         : String(4);
+  key lifnr         : String(10);
+      sourceid      : String(60);
+      fixamdbs      : Decimal(13, 3);
+      fixamdla      : Decimal(13, 3);
+      fixaeban      : Decimal(13, 3);      
+      fixatotal     : Decimal(13, 3);
+      naofixamdbs   : Decimal(13, 3);
+      naofixamdla   : Decimal(13, 3);      
+      naofixaeban   : Decimal(13, 3);
+      fonteAnonima  : String(1);
+}
+
+@cds.persistence.exists
+entity LOC_EXT : mandt {
+  key locno    : String(20);
+      lifnr    : String(10);
+      nodetype : String(3);
 }
 
 
