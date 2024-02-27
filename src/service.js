@@ -1,6 +1,3 @@
-const comprasInboundService = require('./service/process')
+const comprasInboundService = require('./service/ComprasInbound')
 
-module.exports = (ibpintegration) => {
-  ibpintegration.on("ComprasInbound", comprasInboundService.comprasInboundService)
-
-}
+const Compras = comprasInboundService.ComprasInbound();

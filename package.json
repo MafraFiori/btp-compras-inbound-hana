@@ -2,7 +2,7 @@
   "name": "btp-compras-inbound-hana",
   "version": "1.0.0",
   "description": "Integration to create from IBP to S/4HANA",
-  "repository": "https://github.com/grupoboticario/btp-compras-inbound-hana/tree/main/",
+  "repository": "https://github.com/grupoboticario/btp-ibp-subsequente/tree/main/",
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
@@ -14,6 +14,7 @@
     "@sap/cds-hana": "^2",
     "@sap/xsenv": "^4.0.0",
     "@sap/xssec": "^3",
+    "dotenv": "^16.4.5",
     "express": "^4",
     "newrelic": "^11.5.0",
     "passport": "^0",
@@ -21,14 +22,12 @@
   },
   "devDependencies": {
     "@cap-js/sqlite": "^1",
-    "@techdocs/cli": "^0.8.16"
+    "@techdocs/cli": "^1.2.0"
   },
   "scripts": {
     "start": "cds-serve",
     "test": "echo \"Error: no test specified\" && exit 0",
     "build": "cds build --production",
-    "build-cf": "cds build --production && mbt build -p=cf",
-    "deploy-cf": "cf deploy mta_archives/btp-ibp-integration-purchaseorder_1.0.0.mtar",
     "techdocs:help": "techdocs-cli --help",
     "techdocs:generate": "techdocs-cli generate",
     "techdocs:publish": "techdocs-cli publish",

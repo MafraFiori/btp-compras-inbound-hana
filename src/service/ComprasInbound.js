@@ -209,6 +209,10 @@ async function buscaComprasInbound(payloadComprasInbound) {
       // Incluir a função de validação de data de recebimento para o campo rData
 
 
+
+
+
+
       if (rLifnt.fixkz != '') {
         if (rLifnt.menge >= rLifnt.dabmg) {
           w_saida.fixamdbs = rLifnt.menge - rLifnt.dabmg
