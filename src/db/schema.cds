@@ -1,6 +1,5 @@
 namespace Btp.ibp.compras.inbound;
 
-@cds.persistence.exists
 entity SaidaComprasInbound {
   key periodenddate : String(8);
   key perioddesc    : String(100);
@@ -10,12 +9,13 @@ entity SaidaComprasInbound {
       sourceid      : String(60);
       fixamdbs      : Decimal(13, 3);
       fixamdla      : Decimal(13, 3);
-      fixaeban      : Decimal(13, 3);      
+      fixaeban      : Decimal(13, 3);
       fixatotal     : Decimal(13, 3);
       naofixamdbs   : Decimal(13, 3);
-      naofixamdla   : Decimal(13, 3);      
+      naofixamdla   : Decimal(13, 3);
       naofixaeban   : Decimal(13, 3);
       fonteAnonima  : String(1);
+      kfDestino     : String(1);
 }
 
 @cds.persistence.exists
