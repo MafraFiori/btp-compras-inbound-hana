@@ -1,6 +1,5 @@
 namespace IBP_COMPRASINBOUND;
 
-@cds.persistence.exists
 entity SaidaComprasInbound {
   key periodenddate : String(8);
   key perioddesc    : String(100);
@@ -16,6 +15,7 @@ entity SaidaComprasInbound {
       naofixamdla   : Decimal(13, 3);      
       naofixaeban   : Decimal(13, 3);
       fonteAnonima  : String(1);
+      kfDestino     : String(1);
 }
 
 @cds.persistence.exists
