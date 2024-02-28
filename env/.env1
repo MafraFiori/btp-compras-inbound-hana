@@ -1,0 +1,3 @@
+destinations='[{"name":"S4HANA_S4D500_SAPBAS_HTTP","url":"https://S4HANA_S4D500_SAPBAS_HTTP.dest","proxyHost":"http://127.0.0.1","proxyPort":"8887"}]'
+cds_requires='{"ZGWCA_IBPINTEGRATIONS_SRV":{"impl":"@sap/cds/libx/_runtime/remote/Service.js","external":true,"kind":"odata-v2","model":"srv/external/ZGWCA_IBPINTEGRATIONS_SRV","credentials":{"destination":"S4HANA_S4D500_SAPBAS_HTTP","path":"/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV"}},"auth":{"strategy":"dummy","kind":"dummy"},"messaging":{"kind":"local-messaging"}}'
+VCAP_SERVICES='{}'

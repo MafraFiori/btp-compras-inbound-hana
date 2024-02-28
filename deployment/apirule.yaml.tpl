@@ -1,4 +1,3 @@
----
 apiVersion: v1
 kind: Service
 metadata:
@@ -13,15 +12,15 @@ spec:
   selector:
     app: ${NAME_APP}
 ---
-apiVersion: gateway.kyma-project.io/v1alpha1
+apiVersion: gateway.kyma-project.io/v1beta1
 kind: APIRule
 metadata:
   labels:
     app: ${NAME_APP}
   name: ${NAME_APP}
 spec:
+  host: ${NAME_APP}
   service:
-    host: ${NAME_APP}
     name: ${NAME_APP}
     port: 4004
   gateway: kyma-gateway.kyma-system.svc.cluster.local
@@ -31,4 +30,3 @@ spec:
       accessStrategies:
         - handler: noop
       mutators: []
- 

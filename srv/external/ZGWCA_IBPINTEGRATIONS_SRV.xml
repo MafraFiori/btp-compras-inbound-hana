@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0"
+    xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx"
+    xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata"
+    xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZGWCA_IBPINTEGRATIONS_SRV" xml:lang="pt" sap:schema-version="1"
+            xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <Annotation Term="Core.SchemaVersion" String="1.0.0"
+                xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
+                <EntityType Name="CalculoDataFabrica" sap:content-version="1">
+                    <Key>
+                        <PropertyRef Name="Idfabrica"/>
+                    </Key>
+                    <Property Name="Datacompra" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Data" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Idheader" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Código de um caractere" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Idfabrica" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Calend.fábrica" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Prazodias" Type="Edm.Decimal" Nullable="false" Precision="3" Scale="0" sap:unicode="false" sap:label="Prz.entrg.prev." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Datafinal" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Data" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                </EntityType>
+                <EntityType Name="CalculoDataFator" sap:content-version="1">
+                    <Key>
+                        <PropertyRef Name="Datainicial"/>
+                    </Key>
+                    <Property Name="Datainicial" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Vál.desde" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Idfabrica" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Código de um caractere" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Diasfator" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Wait.Per. Days" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <Property Name="Datafim" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Vál.desde" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                </EntityType>
+                <EntityType Name="HeaderDataFabrica" sap:content-version="1">
+                    <Key>
+                        <PropertyRef Name="Idheader"/>
+                    </Key>
+                    <Property Name="Idheader" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Código de um caractere" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <NavigationProperty Name="items" Relationship="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFabrica_CalculoDataFabrica" FromRole="FromRole_HeaderDataFabrica_CalculoDataFabrica" ToRole="ToRole_HeaderDataFabrica_CalculoDataFabrica"/>
+                </EntityType>
+                <EntityType Name="HeaderDataFator" sap:content-version="1">
+                    <Key>
+                        <PropertyRef Name="Idfabrica"/>
+                    </Key>
+                    <Property Name="Idfabrica" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Código de um caractere" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                    <NavigationProperty Name="items" Relationship="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFator_CalculoDataFator" FromRole="FromRole_HeaderDataFator_CalculoDataFator" ToRole="ToRole_HeaderDataFator_CalculoDataFator"/>
+                </EntityType>
+                <Association Name="HeaderDataFabrica_CalculoDataFabrica" sap:content-version="1">
+                    <End Type="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFabrica" Multiplicity="1" Role="FromRole_HeaderDataFabrica_CalculoDataFabrica"/>
+                    <End Type="ZGWCA_IBPINTEGRATIONS_SRV.CalculoDataFabrica" Multiplicity="*" Role="ToRole_HeaderDataFabrica_CalculoDataFabrica"/>
+                    <ReferentialConstraint>
+                        <Principal Role="FromRole_HeaderDataFabrica_CalculoDataFabrica">
+                            <PropertyRef Name="Idheader"/>
+                        </Principal>
+                        <Dependent Role="ToRole_HeaderDataFabrica_CalculoDataFabrica">
+                            <PropertyRef Name="Idheader"/>
+                        </Dependent>
+                    </ReferentialConstraint>
+                </Association>
+                <Association Name="HeaderDataFator_CalculoDataFator" sap:content-version="1">
+                    <End Type="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFator" Multiplicity="1" Role="FromRole_HeaderDataFator_CalculoDataFator"/>
+                    <End Type="ZGWCA_IBPINTEGRATIONS_SRV.CalculoDataFator" Multiplicity="*" Role="ToRole_HeaderDataFator_CalculoDataFator"/>
+                    <ReferentialConstraint>
+                        <Principal Role="FromRole_HeaderDataFator_CalculoDataFator">
+                            <PropertyRef Name="Idfabrica"/>
+                        </Principal>
+                        <Dependent Role="ToRole_HeaderDataFator_CalculoDataFator">
+                            <PropertyRef Name="Idfabrica"/>
+                        </Dependent>
+                    </ReferentialConstraint>
+                </Association>
+                <EntityContainer Name="ZGWCA_IBPINTEGRATIONS_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+                    <EntitySet Name="CalculoDataFabricaSet" EntityType="ZGWCA_IBPINTEGRATIONS_SRV.CalculoDataFabrica" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                    <EntitySet Name="CalculoDataFatorSet" EntityType="ZGWCA_IBPINTEGRATIONS_SRV.CalculoDataFator" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                    <EntitySet Name="HeaderDataFabricaSet" EntityType="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFabrica" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                    <EntitySet Name="HeaderDataFatorSet" EntityType="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFator" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                    <AssociationSet Name="HeaderDataFator_CalculoDataFatorSet" Association="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFator_CalculoDataFator" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                        <End EntitySet="HeaderDataFatorSet" Role="FromRole_HeaderDataFator_CalculoDataFator"/>
+                        <End EntitySet="CalculoDataFatorSet" Role="ToRole_HeaderDataFator_CalculoDataFator"/>
+                    </AssociationSet>
+                    <AssociationSet Name="HeaderDataFabrica_CalculoDataFabricaSet" Association="ZGWCA_IBPINTEGRATIONS_SRV.HeaderDataFabrica_CalculoDataFabrica" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                        <End EntitySet="HeaderDataFabricaSet" Role="FromRole_HeaderDataFabrica_CalculoDataFabrica"/>
+                        <End EntitySet="CalculoDataFabricaSet" Role="ToRole_HeaderDataFabrica_CalculoDataFabrica"/>
+                    </AssociationSet>
+                </EntityContainer>
+                <atom:link rel="self" href="https://s4d/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV/$metadata"
+                    xmlns:atom="http://www.w3.org/2005/Atom"/>
+                    <atom:link rel="latest-version" href="https://s4d/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV/$metadata"
+                        xmlns:atom="http://www.w3.org/2005/Atom"/>
+                    </Schema>
+                </edmx:DataServices>
+            </edmx:Edmx>
