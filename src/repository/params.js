@@ -39,7 +39,7 @@ async function _listAll(pParam) {
 
   try {
     return await service.run(SELECT.from(PARAMETROS).where({
-      mandt: ApplicationEnvironment.MandanteSAP,
+      devclass: ApplicationEnvironment.PackageSAP,
       param: pParam
     }));
 

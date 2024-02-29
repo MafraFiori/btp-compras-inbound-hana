@@ -18,9 +18,7 @@ async function _deleteAll(st_saida) {
   const { SaidaComprasInbound } = service.entities
 
   try {
-    return await service.run(DELETE.from(SaidaComprasInbound).where({
-      werks: 'I004'
-    }));
+    return await service.run(DELETE.from(SaidaComprasInbound));
 
   } catch (err) {
     // Erro New Relic

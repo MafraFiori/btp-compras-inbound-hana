@@ -19,6 +19,8 @@ const oPlantRepository = require('../repository/plant')
 const oSaidaComprasInboundRepository = require('../repository/SaidaComprasInbound')
 const oDelSaidaComprasInboundRepository = require('../repository/DelSaidaComprasInbound')
 
+const ibpIntegrationConn = require('../conn/sap/ibpIntegration')
+
 let t_saida = []
 let t_t001w, t_t001w_werks;
 let listScheduleMaterialMDBS, listScheduleMaterialMDLA, listPurchaseRequisition, listsupplyHeader;
@@ -41,6 +43,10 @@ module.exports = new ComprasInbound()
  */
 
 async function buscaComprasInbound(payloadComprasInbound) {
+
+  generateDestination()
+  await ibpIntegrationConn.onStartConnection()
+
   let lvFator = 0;
   let fator = 0;
   let rData = new Date();
@@ -62,7 +68,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
   const MarcExt = await oMarcExtRepository.listAll(LocExt);
 
   for (let i = 0; i < MarcExt.length; i++) {
-    MarcExt[i].matnr = ('000000000000000000' + MarcExt[i].matnr).slice(-18)
+    MarcExt[i].matnr = formatValueMaterial(MarcExt[i].matnr)
   }
 
   const tMDBSX = montaKeyMDBSX(MarcExt);
@@ -114,7 +120,39 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
     rDataConvert = lYear + lMonth + lDay
   }
-  
+
+
+
+  const calculoReceiptDate = {
+    Datacompra: formatFromDateSapToDateObject(rData),
+    Idfabrica: 'BR',
+    Prazodias: '3',
+    Datafinal: undefined,
+    Idheader: 'X'
+  }
+
+  let listCalculateReceiptDate = []
+  listCalculateReceiptDate.push(calculoReceiptDate)
+
+  // Function to reduce the same values in a object json
+  listCalculateReceiptDate = listCalculateReceiptDate
+    .map(e => JSON.stringify(e))
+    .reduce((acc, cur) => (acc.includes(cur) || acc.push(cur), acc), [])
+    .map(e => {
+      let json = JSON.parse(e)
+      json.Datacompra = new Date(json.Datacompra)
+      return json
+    });
+
+  //listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
+
+
+
+
+
+
+
+
   if (ApplicationEnvironment.kfDestino != 'P') {
     listScheduleMaterialMDBS = await oScheduleMaterialRepository.findListByFilters(
       'MDBS',
@@ -232,6 +270,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
       w_saida.matnr = rLifnt.matnr
       w_saida.werks = rLifnt.werks
+      w_saida.kfDestino = ApplicationEnvironment.kfDestino
       w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
 
       w_saida.fixatotal = w_saida.fixamdbs
@@ -262,7 +301,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
         fixatotal: w_saida.fixatotal,
         matnr: w_saida.matnr,
         werks: w_saida.werks,
-        lifnr: w_saida.lifnr
+        lifnr: w_saida.lifnr,
+        kfDestino: w_saida.kfDestino
       })
 
 
@@ -330,7 +370,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
         fixatotal: w_saida.naofixamdla,
         matnr: w_saida.matnr,
         werks: w_saida.werks,
-        lifnr: w_saida.lifnr
+        lifnr: w_saida.lifnr,
+        kfDestino: w_saida.kfDestino
       })
     }
 
@@ -405,7 +446,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
       fixatotal: w_saida.naofixaeban,
       matnr: w_saida.matnr,
       werks: w_saida.werks,
-      lifnr: w_saida.lifnr
+      lifnr: w_saida.lifnr,
+      kfDestino: w_saida.kfDestino
     })
   }
 
@@ -676,4 +718,80 @@ function ConsolidaSaida(t_saida) {
   }
 
   return t_saida_c
+}
+
+function generateDestination() {
+  try {
+    // Generate destination kyma
+    if (process.env.NODE_ENV === 'production') {
+      let authentication = JSON.parse(process.env.S4HANA);
+
+      const serviceBindings = xsenv.getServices({
+        myConnectivity: { tag: 'connectivity' },
+      });
+
+      const connectivity = serviceBindings.myConnectivity;
+
+      // Set Connectivity
+      authentication.proxyConfiguration = {
+        host: connectivity.onpremise_proxy_host,
+        port: connectivity.onpremise_proxy_http_port,
+        protocol: 'http',
+      };
+
+      const destination = {
+        name: 'S4HANA',
+        url: authentication.url,
+        username: authentication.username,
+        password: authentication.password,
+        proxyConfiguration: authentication.proxyConfiguration,
+        forwardAuthToken: false
+      };
+
+      registerDestination(destination, { useCache: true });
+    } else {
+      const authenticationLocal = (process.env.S4HANALOCAL);
+
+      const destinationLocal = {
+        name: 'S4HANALOCAL',
+        url: "http://awsqass4app1.sap.grupoboticario.digital",
+        username: "API_BTP_IBP",
+        password: "MXnAmvZxVpTHwERxtq89$",
+        forwardAuthToken: false
+      };
+
+      registerDestination(destinationLocal, { useCache: true });
+    }
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function _listCalculateReceiptDate(listCalculateReceiptDate) {
+  /**
+   * @type {FactoryDate}
+   */
+  let payloadFactoryDate = {}
+
+  payloadFactoryDate.Idheader = 'X'
+  payloadFactoryDate.items = listCalculateReceiptDate
+
+  const result = await ibpIntegrationConn.calculateFactoryDate(payloadFactoryDate)
+
+  return result.items
+}
+
+function formatFromDateSapToDateObject(date) {
+  const year = date.substring(0, 4)
+  const month = date.substring(4, 6)
+  const day = date.substring(6, 8)
+
+  return new Date(`${year}-${month}-${day}`)
+}
+
+function formatValueMaterial(value) {
+  if (value.indexOf('.') == -1) {
+    return parseInt(value).toString().padStart(ApplicationEnvironment.MaterialLength, '0');
+  }
+  return value;
 }

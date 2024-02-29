@@ -78,7 +78,7 @@ async function _findListByIdLevel() {
     return await service.run(SELECT.from(SOSHEAD).where({
       mandt: ApplicationEnvironment.MandanteSAP,
       matnr: ApplicationEnvironment.matnr,
-      verid: 'VSUB'
+      verid: ApplicationEnvironment.verid
     }));
 
     // Avaliar como criar um melhor cenário para result

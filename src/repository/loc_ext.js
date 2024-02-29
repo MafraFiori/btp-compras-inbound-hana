@@ -33,7 +33,7 @@ async function _listAll() {
                 FROM ${LOC_EXT.name} 
                 WHERE mandt = '${ApplicationEnvironment.MandanteSAP}'
                   AND locno = '${ApplicationEnvironment.gsWerks}'
-                  AND nodetype = 'PL'`
+                  AND nodetype = '${ApplicationEnvironment.Nodetype}'`
             )
 
             return await service.run(cqlSelect);

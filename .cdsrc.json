@@ -10,6 +10,29 @@
             "[production]": {
                 "kind": "xsuaa"
             }
+        },
+        "db": "hana",
+        "API_PURCHASEREQ_PROCESS_SRV": {
+          "kind": "odata-v2",
+          "model": "src/config/sap/API_PURCHASEREQ_PROCESS_SRV",
+          "csrf": true,
+          "csrfInBatch": true,
+          "credentials": {
+            "destination": "S4HANALOCAL",
+            "path": "/sap/opu/odata/sap/API_PURCHASEREQ_PROCESS_SRV",
+            "requestTimeout": 300000
+          }
+        },
+        "ZGWCA_IBPINTEGRATIONS_SRV": {
+          "kind": "odata-v2",
+          "csrf": true,
+          "csrfInBatch": true,
+          "model": "src/config/sap/ZGWCA_IBPINTEGRATIONS_SRV",
+          "credentials": {
+            "destination": "S4HANALOCAL",
+            "path": "/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV",
+            "requestTimeout": 300000
+          }
         }
     },
     "hana": {
