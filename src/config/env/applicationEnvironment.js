@@ -4,16 +4,13 @@ const ApplicationEnvironment = {
     PackageSAP: 'ZCA_IBP_PROCESS',
     MandanteSAP: '500',   //process.env.MANDT_SAP,
     Nodetype: 'PL',
-    verid: 'VSUB',
-    ParmFornec: 'ZIBP_BADI_FORNECEDOR',    
+    verid: 'VSUB',  
     MaterialLength: 18, //process.env.MATERIAL_LENGTH,
 
-    gsMatnr: '',
-    gsWerks: '',
     qtdeFixa: 'X',
+    kfDestino: 'R',
     gsPstyp: ([0,3]),
-    gsBstyp: (['B','F','K','L']),
-    kfDestino: 'R'
+    gsBstyp: (['B','F','K','L'])
   }
    
   module.exports = {

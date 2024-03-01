@@ -9,10 +9,10 @@ entity SaidaComprasInbound {
       sourceid      : String(60);
       fixamdbs      : Decimal(13, 3);
       fixamdla      : Decimal(13, 3);
-      fixaeban      : Decimal(13, 3);      
+      fixaeban      : Decimal(13, 3);
       fixatotal     : Decimal(13, 3);
       naofixamdbs   : Decimal(13, 3);
-      naofixamdla   : Decimal(13, 3);      
+      naofixamdla   : Decimal(13, 3);
       naofixaeban   : Decimal(13, 3);
       fonteAnonima  : String(1);
       kfDestino     : String(1);
@@ -151,6 +151,50 @@ entity MDLA : mandt {
       webaz : Decimal(3, 0);
       elikz : String(1);
       loekz : String(1);
+}
+
+@cds.persistence.exists
+entity SaidaCompraNew : mandt {
+  prdid           : String(20);
+  locid           : String(20);
+  sourceid        : String(66);
+  sourcetype      : String(1);
+  pminlotsize     : String(30);
+  outputefficient : String(20);
+  prounding       : String(30);
+  lifnr           : String(10);
+  pleadtime       : String(30);
+  pleadtime2      : String(30);
+  pratio          : String(30);
+  notkz           : String(1);
+  origem          : String(3);
+  zmkalverid      : String(4);
+  zmkalstlal      : String(2);
+  zmkalstlan      : String(1);
+  zmkalalnal      : String(2);
+  mkal_de         : Date;
+  mkal_ate        : Date;
+  zplkoverwe      : String(3);
+  zplkostatu      : String(10);
+  zsosrec         : String(3);
+  zeinainfnr      : String(10);
+  zinfotx         : String(20);
+  zeineverid      : String(4);
+  zeordlifnr      : String(10);
+  zeordfebel      : String(1);
+  loekz           : String(1);
+  lof             : String(3);
+  lof_de          : String(8);
+  lof_ate         : String(8);
+  outra_lof       : String(3);
+  esokz           : String(1);
+  planejador      : String(3);
+  comprador       : String(3);
+  status          : String(2);
+  tipo_mat        : String(4);
+  zpesosproducao  : String(10);
+  tratio          : String(10);
+  zeordautet      : String(1);
 }
 
 aspect mandt {

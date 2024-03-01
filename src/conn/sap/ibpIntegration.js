@@ -50,29 +50,18 @@ class ibpIntegrationConn {
    * @returns {Promise<FactoryDate>} A promise that resolves to an array of FactoryDate objects.
    */
   calculateFactoryDate = async (payload) => {
-    const path = `/HeaderDataFabricaSet`
 
-    return await this.#external.send({
-      method: 'POST',
-      path: path,
-      data: payload
-    })
+
+    const service = await cds.connect.to('ZGWCA_IBPINTEGRATIONS_SRV')
+    const { HeaderDataFatorSet } = service.entities
+    const result = await this.#external.tx().post(HeaderDataFatorSet).entries(payload)
+
+    console.log(result)
+
+
   }
 
-  /**
-   * 
-   * @param {FatorDate} payload 
-   * @returns {Promise<FatorDate>} A promise that resolves to an array of FactoryDate objects.
-   */
-  calculateDateFator = async (payload) => {
-    const path = `/HeaderDataFatorSet`
 
-    return await this.#external.send({
-      method: 'POST',
-      path: path,
-      data: payload
-    })
-  }
 }
 
 module.exports = new ibpIntegrationConn()

@@ -98,7 +98,8 @@ async function _findListByFiltersMDLA(listMaterialPlant, listBstyp, listFactoryD
 
   const { MDLA, EKKO, T001W } = service.entities
 
-  const conditionalMaterialPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
+  const conditionalMaterial = _prepareSQLWhereFromArrayObjectToStringMatnr(listMaterialPlant)
+  const conditionalPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
   const conditionalBstyp = _prepareSQLWhereFromArrayToString(listBstyp, 'a.bstyp')
   const conditionalPstyp = _prepareSQLWhereFromArrayToString(listPstyp, 'a.pstyp')
   const conditionaleindt = _prepareSQLWhereFromArrayToDate(listFactoryDate, 'a.eindt')
@@ -131,7 +132,8 @@ async function _findListByFiltersMDLA(listMaterialPlant, listBstyp, listFactoryD
             ON a.werks = c.werks
             AND a.mandt = c.mandt
           WHERE a.mandt = '${ApplicationEnvironment.MandanteSAP}'
-            AND ${conditionalMaterialPlant}
+            AND ( ${conditionalMaterial} )
+            AND ( ${conditionalPlant} )
             AND ( ${conditionaleindt} )
             AND ( ${conditionalBstyp} )          
             AND ( ${conditionalPstyp} )
@@ -160,7 +162,8 @@ async function _findListByFiltersMDBS(listMaterialPlant, listBstyp, listFactoryD
 
   const { MDBS, EKKO, T001W } = service.entities
 
-  const conditionalMaterialPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
+  const conditionalPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
+  const conditionalMaterial = _prepareSQLWhereFromArrayObjectToStringMatnr(listMaterialPlant)
   const conditionalBstyp = _prepareSQLWhereFromArrayToString(listBstyp, 'a.bstyp')
   const conditionalPstyp = _prepareSQLWhereFromArrayToString(listPstyp, 'a.pstyp')
   const conditionaleindt = _prepareSQLWhereFromArrayToDate(listFactoryDate, 'a.eindt')
@@ -194,8 +197,9 @@ async function _findListByFiltersMDBS(listMaterialPlant, listBstyp, listFactoryD
             ON a.werks = c.werks
             AND a.mandt = c.mandt
             WHERE a.mandt = '${ApplicationEnvironment.MandanteSAP}'
-              AND ${conditionalMaterialPlant}
-              AND ${conditionaleindt} 
+              AND ( ${conditionalMaterial} )
+              AND ( ${conditionalPlant} )
+              AND ( ${conditionaleindt} ) 
               AND ( ${conditionalBstyp} )
               AND ( ${conditionalPstyp} )
               AND a.loekz = ''
@@ -221,11 +225,46 @@ function _prepareSQLWhereFromArrayToString(listProperty, property) {
   return whereClause
 }
 
-function _prepareSQLWhereFromArrayObjectToString(listMaterialPlant) {
-  let whereClause = ''
+function _prepareSQLWhereFromArrayObjectToStringMatnr(listMaterialPlant) {
+
+  let KeyMatnr = []
+
   for (let i = 0; i < listMaterialPlant.length; i++) {
-    whereClause += ` (a.matnr = '${listMaterialPlant[i].material}' AND a.werks = '${listMaterialPlant[i].plant}') `
-    if (i < listMaterialPlant.length - 1) {
+
+    if (!KeyMatnr.includes(listMaterialPlant[i].material)) {
+      KeyMatnr.push(
+        listMaterialPlant[i].material
+      )
+    }
+  }
+
+  let whereClause = ''
+  for (let i = 0; i < KeyMatnr.length; i++) {
+    whereClause += ` (a.matnr = '${KeyMatnr[i]}') `
+    if (i < KeyMatnr.length - 1) {
+      whereClause += ' OR '
+    }
+  }
+  return whereClause
+}
+
+function _prepareSQLWhereFromArrayObjectToString(listMaterialPlant) {
+
+  let KeyWerks = []
+
+  for (let i = 0; i < listMaterialPlant.length; i++) {
+
+    if (!KeyWerks.includes(listMaterialPlant[i].plant)) {
+      KeyWerks.push(
+        listMaterialPlant[i].plant
+      )
+    }
+  }
+
+  let whereClause = ''
+  for (let i = 0; i < KeyWerks.length; i++) {
+    whereClause += ` (a.werks = '${KeyWerks[i]}') `
+    if (i < KeyWerks.length - 1) {
       whereClause += ' OR '
     }
   }

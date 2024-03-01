@@ -7,8 +7,8 @@ class MarcExtRepository {
   constructor() {
   }
 
-  listAll = async (LocExt) => {
-    return await _listAll(LocExt)
+  listAll = async (LocExt,ParamMatnr) => {
+    return await _listAll(LocExt,ParamMatnr)
   }
 
 }
@@ -19,13 +19,13 @@ module.exports = new MarcExtRepository()
  * Funções Privadas
  */
 
-async function _listAll(LocExt) {
+async function _listAll(LocExt,ParamMatnr) {
 
   const service = await cds.connect.to('db')
   const { MARC_EXT, MARA_EXT } = service.entities
   const conditionalMarcExt = _prepareSQLWhereFromArrayObjectToString(LocExt)
 
-  if (ApplicationEnvironment.gsMatnr !== '') {
+  if (ParamMatnr[0].low !== '') {
     try {
       const cqlSelect = cds.parse.cql(
         `SELECT
@@ -74,9 +74,7 @@ async function _listAll(LocExt) {
       // Erro New Relic
       logger.error(`Erro ao buscar a tabela MARC_EXT no banco de dados: ${err.message}`)
     }
-
   }
-  
 }
 
 function _prepareSQLWhereFromArrayObjectToString(LocExt) {
@@ -86,6 +84,6 @@ function _prepareSQLWhereFromArrayObjectToString(LocExt) {
     if (i < LocExt.length - 1) {
       whereClause += ' OR '
     }
+    return whereClause
   }
-  return whereClause
 }

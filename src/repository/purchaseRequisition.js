@@ -56,11 +56,11 @@ class PurchaseRequisitionRepository {
    * @param {Array} listPstyp - An array of PSTYPs to filter by.
    * @returns {Promise<PurchaseRequisition[]>} A Promise that resolves to an array of filtered Purchase Requisitions.
    */
-  findListByFilters = async (destiny, listPlantMaterial, listFactoryDate) => {
+  findListByFilters = async (destiny, listPlantMaterial, listFactoryDate, ParmPstyp) => {
     if (destiny != 'P') {
-      return await _findListByFilters(listPlantMaterial, listFactoryDate)
+      return await _findListByFilters(listPlantMaterial, listFactoryDate, ParmPstyp)
     } else {
-      return await _findListByFiltersNoDestiny(listPlantMaterial, listFactoryDate)
+      return await _findListByFiltersNoDestiny(listPlantMaterial, listFactoryDate, ParmPstyp)
     }
   }
 }
@@ -84,11 +84,12 @@ async function _listAll() {
   }
 }
 
-async function _findListByFilters(listMaterialPlant, listFactoryDate) {
+async function _findListByFilters(listMaterialPlant, listFactoryDate, listPstyp) {
   const service = await cds.connect.to('db')
   const { EBAN, T001W } = service.entities
   const conditionalMaterialPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
   const conditionallfdat = _prepareSQLWhereFromArrayToDate(listFactoryDate, 'a.lfdat')
+  const conditionalPstyp = _prepareSQLWhereFromArrayToString(listPstyp, 'a.pstyp')
 
   try {
     const cqlSelect = cds.parse.cql(
@@ -116,12 +117,11 @@ async function _findListByFilters(listMaterialPlant, listFactoryDate) {
           INNER JOIN ${T001W.name} AS c
             ON a.werks = c.werks
             AND a.mandt = c.mandt
-          WHERE a.mandt = '${ApplicationEnvironment.MandanteSAP}'
-            AND ${conditionalMaterialPlant}
+          WHERE ${conditionalMaterialPlant}
             AND ${conditionallfdat}  
             AND a.loekz = ''
             AND a.statu = 'N'           
-            AND a.pstyp != '3'
+            AND ( ${conditionalPstyp} )
             AND a.ebakz = ''
             AND a.verid != 'VSUB'`
     )
@@ -134,11 +134,13 @@ async function _findListByFilters(listMaterialPlant, listFactoryDate) {
   }
 }
 
-async function _findListByFiltersNoDestiny(listMaterialPlant, listFactoryDate) {
+async function _findListByFiltersNoDestiny(listMaterialPlant, listFactoryDate, listPstyp) {
   const service = await cds.connect.to('db')
   const { EBAN, T001W } = service.entities
   const conditionalMaterialPlant = _prepareSQLWhereFromArrayObjectToString(listMaterialPlant)
   const conditionallfdat = _prepareSQLWhereFromArrayToDate(listFactoryDate, 'a.lfdat')
+  const conditionalPstyp = _prepareSQLWhereFromArrayToString(listPstyp, 'a.pstyp')
+
 
   try {
     const cqlSelect = cds.parse.cql(
@@ -171,7 +173,7 @@ async function _findListByFiltersNoDestiny(listMaterialPlant, listFactoryDate) {
               AND ${conditionallfdat} 
               AND a.loekz = ''
               AND a.statu = 'N'           
-              AND a.pstyp != '3'
+              AND ${conditionalPstyp} 
               AND a.ebakz = ''
               AND a.verid != 'VSUB'`
     )
@@ -185,10 +187,22 @@ async function _findListByFiltersNoDestiny(listMaterialPlant, listFactoryDate) {
 }
 
 function _prepareSQLWhereFromArrayObjectToString(listMaterialPlant) {
-  let whereClause = ''
+
+  let KeyWerks = []
+
   for (let i = 0; i < listMaterialPlant.length; i++) {
-    whereClause += ` (a.matnr = '${listMaterialPlant[i].material}' AND a.werks = '${listMaterialPlant[i].plant}') `
-    if (i < listMaterialPlant.length - 1) {
+
+    if (!KeyWerks.includes(listMaterialPlant[i].plant)) {
+      KeyWerks.push(
+        listMaterialPlant[i].plant
+      )
+    }
+  }
+
+  let whereClause = ''
+  for (let i = 0; i < KeyWerks.length; i++) {
+    whereClause += ` (a.werks = '${KeyWerks[i]}') `
+    if (i < KeyWerks.length - 1) {
       whereClause += ' OR '
     }
   }

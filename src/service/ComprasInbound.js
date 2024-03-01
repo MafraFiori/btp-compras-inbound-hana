@@ -55,7 +55,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
   let listFactoryDate = [];
 
   const gsFornecedores = await oParamsRepository.listAll('ZIBP_BADI_FORNECEDOR');
-  const LocExt = await oLocExtRepository.listAll();
 
   let pParameters = await oParamsRepository.listAll('Z_IBP_TIMEPROFILEID');
   const pParmtpid = ('0000000000' + pParameters[0].low).slice(-10)
@@ -63,16 +62,30 @@ async function buscaComprasInbound(payloadComprasInbound) {
   pParameters = await oParamsRepository.listAll('Z_IBP_TIMEPROFILELEVEL');
   const pParmtplevel = ('0000000000' + pParameters[0].low).slice(-10)
 
+  pParameters = await oParamsRepository.listAll('Z_IBP_MATNR');
+  const ParamMatnr = pParameters
+
+  pParameters = await oParamsRepository.listAll('Z_IBP_TWERKS');
+  const ParamWerks = pParameters
+  const LocExtAux = await oLocExtRepository.listAll(ParamWerks);
+  const LocExt = vlNodetype(LocExtAux);
+
+  pParameters = await oParamsRepository.listAll('Z_IBP_COMPRA_IN_BSTYP');
+  const ParmBstyp = await formatValueBstyp(pParameters)
+
+  pParameters = await oParamsRepository.listAll('Z_IBP_COMPRA_IN_BSTYP');
+  const ParmPstyp = await formatValuePstyp(pParameters)
+
   const tTimePrf = await oTimeProfileRepository.findListByIdLevel(pParmtpid, pParmtplevel)
 
-  const MarcExt = await oMarcExtRepository.listAll(LocExt);
+  const MarcExt = await oMarcExtRepository.listAll(LocExt, ParamMatnr);
 
   for (let i = 0; i < MarcExt.length; i++) {
     MarcExt[i].matnr = formatValueMaterial(MarcExt[i].matnr)
   }
 
   const tMDBSX = montaKeyMDBSX(MarcExt);
-  const listMaterialPlant = montaKeyMatnrWerks(MarcExt);
+  const listMaterialPlant = montaKeyMatnrWerks(MarcExt, ParamMatnr);
 
   pParameters = await oParamsRepository.listAll('Z_IBP_IV_FACTOR');
   const pFactor = parseInt(pParameters[0].low)
@@ -144,12 +157,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
       return json
     });
 
-  //listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
-
-
-
-
-
+  listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
 
 
 
@@ -157,23 +165,24 @@ async function buscaComprasInbound(payloadComprasInbound) {
     listScheduleMaterialMDBS = await oScheduleMaterialRepository.findListByFilters(
       'MDBS',
       listMaterialPlant,
-      ApplicationEnvironment.gsBstyp,
+      ParmBstyp,
       listFactoryDate,
-      ApplicationEnvironment.gsPstyp
+      ParmPstyp
     )
 
     listScheduleMaterialMDLA = await oScheduleMaterialRepository.findListByFilters(
       'MDLA',
       listMaterialPlant,
-      ApplicationEnvironment.gsBstyp,
+      ParmBstyp,
       listFactoryDate,
-      ApplicationEnvironment.gsPstyp
+      ParmPstyp
     )
 
     listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
       ApplicationEnvironment.kfDestino,
       listMaterialPlant,
-      listFactoryDate
+      listFactoryDate,
+      ParmPstyp
     )
 
     // Create tables with Lifnr 
@@ -531,14 +540,31 @@ function montaKeyWerks(listTables) {
   return KeyWerks
 }
 
-function montaKeyMatnrWerks(MarcExt) {
+function montaKeyMatnrWerks(MarcExt, ParamMatnr) {
   let KeyMatnrWerks = []
 
-  for (let i = 0; i < MarcExt.length; i++) {
-    KeyMatnrWerks.push({
-      material: MarcExt[i].matnr,
-      plant: MarcExt[i].locno
-    })
+  if (ParamMatnr[0].low === '') {
+    for (let i = 0; i < MarcExt.length; i++) {
+      KeyMatnrWerks.push({
+        material: MarcExt[i].matnr,
+        plant: MarcExt[i].locno
+      })
+    }
+  } else {
+
+    for (let c = 0; i < ParamMatnr.length; c++) {
+
+      for (let i = 0; i < MarcExt.length; i++) {
+
+        if (MarcExt[i].matnr === ParamMatnr[c].matnr) {
+          KeyMatnrWerks.push({
+            material: MarcExt[i].matnr,
+            plant: MarcExt[i].locno
+          })
+
+        }
+      }
+    }
   }
   return KeyMatnrWerks
 }
@@ -755,8 +781,8 @@ function generateDestination() {
       const destinationLocal = {
         name: 'S4HANALOCAL',
         url: "http://awsqass4app1.sap.grupoboticario.digital",
-        username: "API_BTP_IBP",
-        password: "MXnAmvZxVpTHwERxtq89$",
+        username: "ANTONIOMJ",
+        password: "Boticario@@24",
         forwardAuthToken: false
       };
 
@@ -794,4 +820,46 @@ function formatValueMaterial(value) {
     return parseInt(value).toString().padStart(ApplicationEnvironment.MaterialLength, '0');
   }
   return value;
+}
+
+function formatValuePstyp(pParameters) {
+  let tPstyp = []
+
+  if (pParameters[0].low === '') {
+    return ApplicationEnvironment.gsPstyp
+  }
+
+  for (let i = 0; i < pParameters.length; i++) {
+    tPstyp.push(
+      pParameters[i].low
+    )
+  }
+  return tPstyp
+}
+
+function formatValueBstyp(pParameters) {
+  let tBstyp = []
+
+  if (pParameters[0].low === '') {
+    return ApplicationEnvironment.gsBstyp
+  }
+
+  for (let i = 0; i < pParameters.length; i++) {
+    tBstyp.push(
+      pParameters[i].low
+    )
+  }
+  return tBstyp
+}
+
+function vlNodetype(LocExt) {
+  let LocExtaux = []
+  for (let i = 0; i < LocExt.length; i++) {
+    if (LocExt[i].nodetype === ApplicationEnvironment.Nodetype) {
+      LocExtaux.push(
+        LocExt[i]
+      )
+    }
+    return LocExtaux
+  }
 }
