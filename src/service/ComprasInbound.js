@@ -157,7 +157,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
       return json
     });
 
-  listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
+  //listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
 
 
 

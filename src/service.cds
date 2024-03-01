@@ -17,4 +17,5 @@ service EntradaDados {
     entity EBAN                as select from ComprasInbound.EBAN;
     entity T001W               as select from ComprasInbound.T001W;
     entity SOSHEAD             as select from ComprasInbound.SOSHEAD;
+    entity SaidaCompraNew      as select from ComprasInbound.SaidaCompraNew;
 }
