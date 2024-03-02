@@ -153,7 +153,6 @@ entity MDLA : mandt {
       loekz : String(1);
 }
 
-@cds.persistence.exists
 entity SaidaCompraNew : mandt {
   prdid           : String(20);
   locid           : String(20);

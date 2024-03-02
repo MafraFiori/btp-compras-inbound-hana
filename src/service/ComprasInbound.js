@@ -682,7 +682,7 @@ function Findt_t001w(rLifnt, t_t001w) {
 }
 
 function FindTimePRF(tTimePrf, lv_data) {
-  let t_period = e[];
+  let t_period = [];
   for (let i = 0; i < tTimePrf.length; i++) {
     if (tTimePrf[i].periodstartdate <= lv_data && tTimePrf[i].periodenddate >= lv_data) {
       t_period = [tTimePrf[i].periodenddate, tTimePrf[i].perioddesc]
