@@ -1,0 +1,79 @@
+{
+    "IBP_COMPRASINBOUND_LOC_EXT": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_/IBP/LOC_EXT"
+        }
+    },
+    "IBP_COMPRASINBOUND_MARC_EXT": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_/IBP/MARC_EXT"
+        }
+    },
+    "IBP_COMPRASINBOUND_MARC": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_MARC"
+        }
+    },       
+    "IBP_COMPRASINBOUND_MARA_EXT": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_/IBP/MARA_EXT"
+        }
+    },     
+    "IBP_COMPRASINBOUND_EKKO": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_EKKO"
+        }
+    },
+    "IBP_COMPRASINBOUND_TIMEPRF": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_/IBP/ETS_TIMEPRF"
+        }
+    },
+    "IBP_COMPRASINBOUND_MDBS": {
+        "target": {
+            "schema": "S4HANA",
+            "object": "VT_MDBS"
+        }
+    },
+    "IBP_COMPRASINBOUND_MDLA": {
+        "target": {
+            "object": "VT_MDLA",
+            "schema": "S4HANA"
+
+        }
+    },
+    "IBP_COMPRASINBOUND_PARAMETROS": {
+        "target": {
+            "object": "ZTBC_PARAMS_VLS",
+            "schema": "S4HANA"
+
+        }
+    },
+    "IBP_COMPRASINBOUND_T001W": {
+        "target": {
+            "object": "VT_T001W",
+            "schema": "S4HANA"
+
+        }
+    },
+    "IBP_COMPRASINBOUND_EBAN": {
+        "target": {
+            "object": "VT_EBAN",
+            "schema": "S4HANA"
+
+        }
+    },
+    "IBP_COMPRASINBOUND_SOSHEAD": {
+        "target": {
+            "object": "VT_/IBP/SOSHEAD_EXT",
+            "schema": "S4HANA"
+
+        }
+    }
+}

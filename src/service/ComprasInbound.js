@@ -29,13 +29,22 @@ let listWerksMDLA, listWerksMDBS, listWerksEBAN;
 let lv_udate = new Date();
 let lv_data = ''
 
+
 class ComprasInbound {
   ComprasInbound = async (req) => {
-    return await buscaComprasInbound()
+    await buscaComprasInbound(req.body)
   }
 }
+const claComprasInbound = new ComprasInbound();
+module.exports = {
+  claComprasInbound,
+  ComprasInboundCall
+}
+ 
+async function ComprasInboundCall() {
+  buscaComprasInbound();
+}
 
-module.exports = new ComprasInbound()
 
 /**
  * Private function of buscaComprasInbound
@@ -673,7 +682,7 @@ function Findt_t001w(rLifnt, t_t001w) {
 }
 
 function FindTimePRF(tTimePrf, lv_data) {
-  let t_period = [];
+  let t_period = e[];
   for (let i = 0; i < tTimePrf.length; i++) {
     if (tTimePrf[i].periodstartdate <= lv_data && tTimePrf[i].periodenddate >= lv_data) {
       t_period = [tTimePrf[i].periodenddate, tTimePrf[i].perioddesc]
