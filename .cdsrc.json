@@ -1,45 +1,60 @@
 {
-    "requires": {
-        "auth": {
-            "kind": "basic-auth",
-            "users": {
-                "kyma": {
-                    "password": "kyma"
-                }
-            },
-            "[production]": {
-                "kind": "xsuaa"
-            }
-        },
-        "db": "hana",
-        "API_PURCHASEREQ_PROCESS_SRV": {
-          "kind": "odata-v2",
-          "model": "src/config/sap/API_PURCHASEREQ_PROCESS_SRV",
-          "csrf": true,
-          "csrfInBatch": true,
-          "credentials": {
-            "destination": "S4HANALOCAL",
-            "path": "/sap/opu/odata/sap/API_PURCHASEREQ_PROCESS_SRV",
-            "requestTimeout": 300000
-          }
-        },
-        "ZGWCA_IBPINTEGRATIONS_SRV": {
-          "kind": "odata-v2",
-          "csrf": true,
-          "csrfInBatch": true,
-          "model": "src/config/sap/ZGWCA_IBPINTEGRATIONS_SRV",
-          "credentials": {
-            "destination": "S4HANALOCAL",
-            "path": "/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV",
-            "requestTimeout": 300000
-          }
+  "requires": {
+    "auth": {
+      "kind": "basic-auth",
+      "users": {
+        "kyma": {
+          "password": "kyma"
         }
+      },
+      "[production]": {
+        "kind": "xsuaa"
+      }
     },
-    "hana": {
-        "deploy-format": "hdbtable"
+    "remote-service": {
+      "kind": "hana",
+      "vcap": {
+        "name": "ibpCompra"
+      }
     },
-    "folders": {
-        "db": "src/db/",
-        "srv": "src/"
+    "db": {
+      "kind": "hana",
+      "vcap": {
+        "name": "ibpInbound"
+      },
+      "pool": {
+        "acquireTimeoutMillis": 5000,
+        "max": 100
+      }
+    },
+    "API_PURCHASEREQ_PROCESS_SRV": {
+      "kind": "odata-v2",
+      "model": "src/config/sap/API_PURCHASEREQ_PROCESS_SRV",
+      "csrf": true,
+      "csrfInBatch": true,
+      "credentials": {
+        "destination": "S4HANALOCAL",
+        "path": "/sap/opu/odata/sap/API_PURCHASEREQ_PROCESS_SRV",
+        "requestTimeout": 300000
+      }
+    },
+    "ZGWCA_IBPINTEGRATIONS_SRV": {
+      "kind": "odata-v2",
+      "csrf": true,
+      "csrfInBatch": true,
+      "model": "src/config/sap/ZGWCA_IBPINTEGRATIONS_SRV",
+      "credentials": {
+        "destination": "S4HANALOCAL",
+        "path": "/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV",
+        "requestTimeout": 300000
+      }
     }
+  },
+  "hana": {
+    "deploy-format": "hdbtable"
+  },
+  "folders": {
+    "db": "src/db/",
+    "srv": "src/"
+  }
 }

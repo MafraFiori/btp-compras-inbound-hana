@@ -210,14 +210,19 @@ function _prepareSQLWhereFromArrayObjectToString(listMaterialPlant) {
 }
 
 function _prepareSQLWhereFromArrayToString(listProperty, property) {
-  let whereClause = ''
-  for (let i = 0; i < listProperty.length; i++) {
-    whereClause += ` ${property} = '${listProperty[i]}' `
-    if (i < listProperty.length - 1) {
-      whereClause += ' OR '
+
+  if (!listProperty) {
+    return false
+  } else {
+    let whereClause = ''
+    for (let i = 0; i < listProperty.length; i++) {
+      whereClause += ` ${property} = '${listProperty[i]}' `
+      if (i < listProperty.length - 1) {
+        whereClause += ' OR '
+      }
     }
+    return whereClause
   }
-  return whereClause
 }
 
 function _prepareSQLWhereFromArrayToDate(listProperty, property) {

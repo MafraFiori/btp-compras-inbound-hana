@@ -84,6 +84,6 @@ function _prepareSQLWhereFromArrayObjectToString(LocExt) {
     if (i < LocExt.length - 1) {
       whereClause += ' OR '
     }
-    return whereClause
   }
+  return whereClause
 }

@@ -1,0 +1,14 @@
+{
+    "ibpCompra": {
+        "object_owner": {
+            "container_roles": [
+                "IBP_COMPRANEW_EXTERNAL_ACCESS_G#"
+            ]
+        },
+        "application_user": {
+            "container_roles": [
+                "IBP_COMPRANEW_EXTERNAL_ACCESS"
+            ]
+        }
+    }
+}

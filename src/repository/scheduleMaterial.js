@@ -226,11 +226,8 @@ function _prepareSQLWhereFromArrayToString(listProperty, property) {
 }
 
 function _prepareSQLWhereFromArrayObjectToStringMatnr(listMaterialPlant) {
-
   let KeyMatnr = []
-
   for (let i = 0; i < listMaterialPlant.length; i++) {
-
     if (!KeyMatnr.includes(listMaterialPlant[i].material)) {
       KeyMatnr.push(
         listMaterialPlant[i].material

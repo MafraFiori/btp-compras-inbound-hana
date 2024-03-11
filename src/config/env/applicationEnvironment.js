@@ -8,7 +8,6 @@ const ApplicationEnvironment = {
     MaterialLength: 18, //process.env.MATERIAL_LENGTH,
 
     qtdeFixa: 'X',
-    kfDestino: 'R',
     gsPstyp: ([0,3]),
     gsBstyp: (['B','F','K','L'])
   }

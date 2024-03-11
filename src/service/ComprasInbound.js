@@ -40,7 +40,7 @@ module.exports = {
   claComprasInbound,
   ComprasInboundCall
 }
- 
+
 async function ComprasInboundCall() {
   buscaComprasInbound();
 }
@@ -76,6 +76,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
   pParameters = await oParamsRepository.listAll('Z_IBP_TWERKS');
   const ParamWerks = pParameters
+
   const LocExtAux = await oLocExtRepository.listAll(ParamWerks);
   const LocExt = vlNodetype(LocExtAux);
 
@@ -143,8 +144,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
     rDataConvert = lYear + lMonth + lDay
   }
 
-
-
   const calculoReceiptDate = {
     Datacompra: formatFromDateSapToDateObject(rData),
     Idfabrica: 'BR',
@@ -170,197 +169,290 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
 
 
-  if (ApplicationEnvironment.kfDestino != 'P') {
-    listScheduleMaterialMDBS = await oScheduleMaterialRepository.findListByFilters(
-      'MDBS',
-      listMaterialPlant,
-      ParmBstyp,
-      listFactoryDate,
-      ParmPstyp
-    )
-
-    listScheduleMaterialMDLA = await oScheduleMaterialRepository.findListByFilters(
-      'MDLA',
-      listMaterialPlant,
-      ParmBstyp,
-      listFactoryDate,
-      ParmPstyp
-    )
-
-    listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
-      ApplicationEnvironment.kfDestino,
-      listMaterialPlant,
-      listFactoryDate,
-      ParmPstyp
-    )
-
-    // Create tables with Lifnr 
-    let listLifnr = montaKeyLifnr(listScheduleMaterialMDLA, '')
-    listLifnrMDLA = await oPlantRepository.listAll(listLifnr);
-
-    listLifnr = montaKeyLifnr(listScheduleMaterialMDBS, '')
-    listLifnrMDBS = await oPlantRepository.listAll(listLifnr);
-
-    listLifnr = montaKeyLifnr(listPurchaseRequisition, 'EBAN')
-    listLifnrEBAN = await oPlantRepository.listAll(listLifnr);
-
-    t_t001w = MontaListLifnr(listLifnrMDLA, listLifnrMDBS, listLifnrEBAN);
-
-    // Create tables with Werks
-    let listWerks = montaKeyWerks(listScheduleMaterialMDLA)
-    listWerksMDLA = await oPlantRepository.listAll(listWerks);
-
-    listWerks = montaKeyWerks(listScheduleMaterialMDBS)
-    listWerksMDBS = await oPlantRepository.listAll(listWerks);
-
-    listWerks = montaKeyWerks(listPurchaseRequisition)
-    listWerksEBAN = await oPlantRepository.listAll(listWerks);
-
-    t_t001w_werks = MontaListLifnr(listWerksMDLA, listWerksMDBS, listWerksEBAN);
-
-  } else {
-    listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
-      ApplicationEnvironment.kfDestino,
-      listMaterialPlant,
-      listFactoryDate
-    )
-
-    listLifnr = montaKeyLifnr(listPurchaseRequisition, 'EBAN')
-    const listLifnrEBAN = await oPlantRepository.listAll(listLifnr);
-    t_t001w = MontaListLifnr(listLifnrMDLA, listLifnrMDBS, listLifnrEBAN);
-
-    listWerks = montaKeyWerks(listPurchaseRequisition)
-    const listWerksEBAN = await oPlantRepository.listAll(listWerks);
-    t_t001w_werks = MontalistWerks(listWerksMDLA, listWerksMDBS, listWerksEBAN);
-
-    listsupplyHeader = await oSupplyHeaderRepository.listAll(listPurchaseRequisition);
-  }
-
-
   // Montagem saida para gravação
   t_saida = []
   let w_saida = []
+  let lkfDestino = ' '
 
-  for (let i = 0; i < MarcExt.length; i++) {
+  for (let ikf = 0; ikf < 3; ikf++) {
 
-    if (ApplicationEnvironment.kfDestino != 'P') {
+    if (ikf === 0) {
+      lkfDestino = 'P'
+    }
 
-      // Saida MDBS    
-      let rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listScheduleMaterialMDBS)
-      if (rLifnt == '') {
-        continue
-      }
+    if (ikf === 1) {
+      lkfDestino = 'R'
+    }
 
-      if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
-        continue
-      }
+    if (ikf === 2) {
+      lkfDestino = 'T'
+    }
 
-      w_saida.sourceid = FindlistsupplyHeader(listsupplyHeader, rLifnt.matnr, rLifnt.verid)
 
-      let lv_preriod = FindTimePRF(tTimePrf, rData)
-      w_saida.periodenddate = lv_preriod[0]
-      w_saida.perioddesc = lv_preriod[1]
+    console.log("Execução KF_Destino: ", lkfDestino)
 
-      if (rLifnt.fixkz != '') {
-        if (rLifnt.menge >= rLifnt.dabmg) {
-          w_saida.fixamdbs = rLifnt.menge - rLifnt.dabmg
+
+    if (lkfDestino != 'P') {
+      listScheduleMaterialMDBS = await oScheduleMaterialRepository.findListByFilters(
+        'MDBS',
+        listMaterialPlant,
+        ParmBstyp,
+        listFactoryDate,
+        ParmPstyp
+      )
+
+      listScheduleMaterialMDLA = await oScheduleMaterialRepository.findListByFilters(
+        'MDLA',
+        listMaterialPlant,
+        ParmBstyp,
+        listFactoryDate,
+        ParmPstyp
+      )
+
+      listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
+        lkfDestino,
+        listMaterialPlant,
+        listFactoryDate,
+        ParmPstyp
+      )
+
+      // Create tables with Lifnr 
+      let listLifnr =
+        montaKeyLifnr(listScheduleMaterialMDLA, '')
+      listLifnrMDLA = await oPlantRepository.listAll(listLifnr);
+
+      listLifnr = montaKeyLifnr(listScheduleMaterialMDBS, '')
+      listLifnrMDBS = await oPlantRepository.listAll(listLifnr);
+
+      listLifnr = montaKeyLifnr(listPurchaseRequisition, 'EBAN')
+      listLifnrEBAN = await oPlantRepository.listAll(listLifnr);
+
+      t_t001w = MontaListLifnr(listLifnrMDLA, listLifnrMDBS, listLifnrEBAN);
+
+      // Create tables with Werks
+      let listWerks = montaKeyWerks(listScheduleMaterialMDLA)
+      listWerksMDLA = await oPlantRepository.listAll(listWerks);
+
+      listWerks = montaKeyWerks(listScheduleMaterialMDBS)
+      listWerksMDBS = await oPlantRepository.listAll(listWerks);
+
+      listWerks = montaKeyWerks(listPurchaseRequisition)
+      listWerksEBAN = await oPlantRepository.listAll(listWerks);
+
+      t_t001w_werks = MontaListLifnr(listWerksMDLA, listWerksMDBS, listWerksEBAN);
+
+    } else {
+      listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
+        lkfDestino,
+        listMaterialPlant,
+        listFactoryDate,
+        ParmPstyp
+      )
+
+      listLifnr = montaKeyLifnr(listPurchaseRequisition, 'EBAN')
+      const listLifnrEBAN = await oPlantRepository.listAll(listLifnr);
+      t_t001w = MontaListLifnr(listLifnrMDLA, listLifnrMDBS, listLifnrEBAN);
+
+      listWerks = montaKeyWerks(listPurchaseRequisition)
+      const listWerksEBAN = await oPlantRepository.listAll(listWerks);
+      t_t001w_werks = MontalistWerks(listWerksMDLA, listWerksMDBS, listWerksEBAN);
+
+      listsupplyHeader = await oSupplyHeaderRepository.listAll(listPurchaseRequisition);
+    }
+
+
+    for (let i = 0; i < MarcExt.length; i++) {
+
+      if (lkfDestino != 'P') {
+
+        // Saida MDBS    
+        let rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listScheduleMaterialMDBS)
+        if (rLifnt == '') {
+          continue
+        }
+
+        if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
+          continue
+        }
+
+        w_saida.sourceid = FindlistsupplyHeader(listsupplyHeader, rLifnt.matnr, rLifnt.verid)
+
+        let lv_preriod = FindTimePRF(tTimePrf, rData)
+        w_saida.periodenddate = lv_preriod[0]
+        w_saida.perioddesc = lv_preriod[1]
+
+        if (rLifnt.fixkz != '') {
+          if (rLifnt.menge >= rLifnt.dabmg) {
+            w_saida.fixamdbs = rLifnt.menge - rLifnt.dabmg
+          } else {
+            w_saida.fixamdbs = 0
+          }
+
+          if (rLifnt.meins != MarcExt[i].meins && rLifnt.umrez != 0 && rLifnt.umren != 0) {
+            w_saida.fixamdbs = w_saida.fixamdbs * (rLifnt.umrez / rLifnt.umren)
+          }
+
+          w_saida.naofixamdbs = 0
+
         } else {
+
+          w_saida.naofixamdbs = rLifnt.menge - rLifnt.dabmg
+
+          if (rLifnt.meins != MarcExt[i].meins && rLifnt.umrez != 0 && rLifnt.umren != 0) {
+            w_saida.naofixamdbs = w_saida.fixamdbs * (rLifnt.umrez / rLifnt.umren)
+          }
+
           w_saida.fixamdbs = 0
+
+        }
+
+        w_saida.matnr = rLifnt.matnr
+        w_saida.werks = rLifnt.werks
+        w_saida.kfDestino = lkfDestino
+        w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
+
+        w_saida.fixatotal = w_saida.fixamdbs
+
+        if (ApplicationEnvironment.qtdeFixa === 'X') {
+          if (w_saida.fixatotal === 0) {
+            continue
+          }
+        } else {
+
+          if (w_saida.fixatotal === 0 &&
+            w_saida.naofixamdbs === 0 &&
+            w_saida.naofixaeban === 0) {
+            continue
+          }
+        }
+
+        t_saida.push({
+          periodenddate: w_saida.periodenddate,
+          perioddesc: w_saida.perioddesc,
+          sourceid: w_saida.sourceid,
+          fixamdbs: w_saida.fixamdbs,
+          naofixamdbs: w_saida.naofixamdbs,
+          fixamdla: 0,
+          naofixamdla: 0,
+          fixaeban: 0,
+          naofixaeban: 0,
+          fixatotal: w_saida.fixatotal,
+          matnr: w_saida.matnr,
+          werks: w_saida.werks,
+          lifnr: w_saida.lifnr,
+          kfDestino: w_saida.kfDestino
+        })
+
+
+        // Saida MDLA
+        rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listScheduleMaterialMDLA)
+        if (rLifnt == '') {
+          continue
+        }
+
+        if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
+          continue
+        }
+
+        w_saida.sourceid = FindlistsupplyHeader(listsupplyHeader, rLifnt.matnr, rLifnt.verid)
+
+        lv_preriod = FindTimePRF(tTimePrf, rData)
+        w_saida.periodenddate = lv_preriod[0]
+        w_saida.perioddesc = lv_preriod[1]
+
+        // Incluir a função de validação de data de recebimento para o campo rData
+
+
+        if (rLifnt.menge >= rLifnt.dabmg) {
+          w_saida.fixamdla = rLifnt.menge - rLifnt.dabmg
+        } else {
+          w_saida.fixamdla = 0
         }
 
         if (rLifnt.meins != MarcExt[i].meins && rLifnt.umrez != 0 && rLifnt.umren != 0) {
-          w_saida.fixamdbs = w_saida.fixamdbs * (rLifnt.umrez / rLifnt.umren)
+          w_saida.fixamdla = w_saida.fixamdla * (rLifnt.umrez / rLifnt.umren)
         }
 
-        w_saida.naofixamdbs = 0
+        w_saida.naofixamdla = 0
 
-      } else {
+        w_saida.matnr = rLifnt.matnr
+        w_saida.werks = rLifnt.werks
 
-        w_saida.naofixamdbs = rLifnt.menge - rLifnt.dabmg
+        w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
 
-        if (rLifnt.meins != MarcExt[i].meins && rLifnt.umrez != 0 && rLifnt.umren != 0) {
-          w_saida.naofixamdbs = w_saida.fixamdbs * (rLifnt.umrez / rLifnt.umren)
+        w_saida.fixatotal = w_saida.fixamdla
+
+        if (ApplicationEnvironment.qtdeFixa === 'X') {
+          if (w_saida.fixatotal === 0) {
+            continue
+          }
+        } else {
+
+          if (w_saida.fixatotal === 0 &&
+            w_saida.naofixamdbs === 0 &&
+            w_saida.naofixaeban === 0) {
+            continue
+          }
         }
 
-        w_saida.fixamdbs = 0
-
+        t_saida.push({
+          periodenddate: w_saida.periodenddate,
+          perioddesc: w_saida.perioddesc,
+          sourceid: w_saida.sourceid,
+          fixamdbs: 0,
+          naofixamdbs: 0,
+          fixamdla: w_saida.fixamdla,
+          naofixamdla: w_saida.naofixamdla,
+          fixaeban: 0,
+          naofixaeban: 0,
+          fixatotal: w_saida.fixatotal,
+          matnr: w_saida.matnr,
+          werks: w_saida.werks,
+          lifnr: w_saida.lifnr,
+          kfDestino: w_saida.kfDestino
+        })
       }
 
-      w_saida.matnr = rLifnt.matnr
-      w_saida.werks = rLifnt.werks
-      w_saida.kfDestino = ApplicationEnvironment.kfDestino
-      w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
-
-      w_saida.fixatotal = w_saida.fixamdbs
-
-      if (ApplicationEnvironment.qtdeFixa === 'X') {
-        if (w_saida.fixatotal === 0) {
-          continue
-        }
-      } else {
-
-        if (w_saida.fixatotal === 0 &&
-          w_saida.naofixamdbs === 0 &&
-          w_saida.naofixaeban === 0) {
-          continue
-        }
-      }
-
-      t_saida.push({
-        periodenddate: w_saida.periodenddate,
-        perioddesc: w_saida.perioddesc,
-        sourceid: w_saida.sourceid,
-        fixamdbs: w_saida.fixamdbs,
-        naofixamdbs: w_saida.naofixamdbs,
-        fixamdla: 0,
-        naofixamdla: 0,
-        fixaeban: 0,
-        naofixaeban: 0,
-        fixatotal: w_saida.fixatotal,
-        matnr: w_saida.matnr,
-        werks: w_saida.werks,
-        lifnr: w_saida.lifnr,
-        kfDestino: w_saida.kfDestino
-      })
-
-
-      // Saida MDLA
-      rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listScheduleMaterialMDLA)
+      // Saida EBAN
+      rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listPurchaseRequisition)
       if (rLifnt == '') {
         continue
       }
 
-      if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
-        continue
-      }
-
       w_saida.sourceid = FindlistsupplyHeader(listsupplyHeader, rLifnt.matnr, rLifnt.verid)
+
+      if (rLifnt.lifnr != '') {
+        if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
+          continue
+        }
+      } else {
+
+        if (rLifnt.flief != '') {
+          if (Findt_t001w(rLifnt.flief, t_t001w)) {
+            continue
+          }
+        }
+      }
 
       lv_preriod = FindTimePRF(tTimePrf, rData)
       w_saida.periodenddate = lv_preriod[0]
       w_saida.perioddesc = lv_preriod[1]
+      w_saida.kfDestino = lkfDestino
 
-      // Incluir a função de validação de data de recebimento para o campo rData
-
-
-      if (rLifnt.menge >= rLifnt.dabmg) {
-        w_saida.fixamdla = rLifnt.menge - rLifnt.dabmg
+      if (rLifnt.fixkz !== '') {
+        w_saida.fixaeban = parseFloat(rLifnt.menge)
+        w_saida.naofixaeban = 0
       } else {
-        w_saida.fixamdla = 0
+        w_saida.fixaeban = 0
+        w_saida.naofixaeban = rLifnt.menge
       }
-
-      if (rLifnt.meins != MarcExt[i].meins && rLifnt.umrez != 0 && rLifnt.umren != 0) {
-        w_saida.fixamdla = w_saida.fixamdla * (rLifnt.umrez / rLifnt.umren)
-      }
-
-      w_saida.naofixamdla = 0
 
       w_saida.matnr = rLifnt.matnr
       w_saida.werks = rLifnt.werks
 
       w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
 
-      w_saida.fixatotal = w_saida.fixamdla
+      w_saida.fixatotal = w_saida.fixaeban
 
       if (ApplicationEnvironment.qtdeFixa === 'X') {
         if (w_saida.fixatotal === 0) {
@@ -381,11 +473,11 @@ async function buscaComprasInbound(payloadComprasInbound) {
         sourceid: w_saida.sourceid,
         fixamdbs: 0,
         naofixamdbs: 0,
-        fixamdla: w_saida.fixamdla,
-        naofixamdla: w_saida.naofixamdla,
-        fixaeban: 0,
-        naofixaeban: 0,
-        fixatotal: w_saida.naofixamdla,
+        fixamdla: 0,
+        naofixamdla: 0,
+        fixaeban: w_saida.fixaeban,
+        naofixaeban: w_saida.naofixaeban,
+        fixatotal: w_saida.naofixaeban,
         matnr: w_saida.matnr,
         werks: w_saida.werks,
         lifnr: w_saida.lifnr,
@@ -393,90 +485,15 @@ async function buscaComprasInbound(payloadComprasInbound) {
       })
     }
 
-    // Saida EBAN
-    rLifnt = FindMDBS(MarcExt[i].matnr, MarcExt[i].locno, listPurchaseRequisition)
-    if (rLifnt == '') {
-      continue
+    let ListMarc = await oMarcRepository.listAll(t_saida);
+
+    if (lkfDestino === 'R') {
+      // inclusão da função compras new 
     }
 
-    w_saida.sourceid = FindlistsupplyHeader(listsupplyHeader, rLifnt.matnr, rLifnt.verid)
-
-    if (rLifnt.lifnr != '') {
-      if (Findt_t001w(rLifnt.lifnr, t_t001w)) {
-        continue
-      }
-    } else {
-
-      if (rLifnt.flief != '') {
-        if (Findt_t001w(rLifnt.flief, t_t001w)) {
-          continue
-        }
-      }
+    if (lkfDestino === 'T') {
+      // inclusão da função compras new 
     }
-
-    lv_preriod = FindTimePRF(tTimePrf, rData)
-    w_saida.periodenddate = lv_preriod[0]
-    w_saida.perioddesc = lv_preriod[1]
-
-
-    // Incluir a função de validação de data de recebimento para o campo rData
-
-
-
-    if (rLifnt.fixkz !== '') {
-      w_saida.fixaeban = rLifnt.menge
-      w_saida.naofixaeban = 0
-    } else {
-      w_saida.fixaeban = 0
-      w_saida.naofixaeban = rLifnt.menge
-    }
-
-    w_saida.matnr = rLifnt.matnr
-    w_saida.werks = rLifnt.werks
-
-    w_saida.lifnr = FindLifnr(rLifnt.lifnr, gsFornecedores)
-
-    w_saida.fixatotal = w_saida.fixaeban
-
-    if (ApplicationEnvironment.qtdeFixa === 'X') {
-      if (w_saida.fixatotal === 0) {
-        continue
-      }
-    } else {
-
-      if (w_saida.fixatotal === 0 &&
-        w_saida.naofixamdbs === 0 &&
-        w_saida.naofixaeban === 0) {
-        continue
-      }
-    }
-
-    t_saida.push({
-      periodenddate: w_saida.periodenddate,
-      perioddesc: w_saida.perioddesc,
-      sourceid: w_saida.sourceid,
-      fixamdbs: 0,
-      naofixamdbs: 0,
-      fixamdla: 0,
-      naofixamdla: 0,
-      fixaeban: w_saida.fixamdla,
-      naofixaeban: w_saida.naofixamdla,
-      fixatotal: w_saida.naofixaeban,
-      matnr: w_saida.matnr,
-      werks: w_saida.werks,
-      lifnr: w_saida.lifnr,
-      kfDestino: w_saida.kfDestino
-    })
-  }
-
-  let ListMarc = await oMarcRepository.listAll(t_saida);
-
-  if (ApplicationEnvironment.kfDestino === 'R') {
-    // inclusão da função compras new 
-  }
-
-  if (ApplicationEnvironment.kfDestino === 'T') {
-    // inclusão da função compras new 
   }
 
   const DeleteAll = await oDelSaidaComprasInboundRepository.DeleteAll(t_saida);
@@ -517,7 +534,6 @@ function montaKeyLifnr(listScheduleMaterialMDLA, table) {
   let KeyLifnr = []
 
   for (let i = 0; i < listScheduleMaterialMDLA.length; i++) {
-
     if (!KeyLifnr.includes(listScheduleMaterialMDLA[i].lifnr)) {
       KeyLifnr.push(
         listScheduleMaterialMDLA[i].lifnr
@@ -789,7 +805,7 @@ function generateDestination() {
 
       const destinationLocal = {
         name: 'S4HANALOCAL',
-        url: "http://awsqass4app1.sap.grupoboticario.digital",
+        url: "http://s4qasapp2.sap.grupoboticario.digital:80",
         username: "ANTONIOMJ",
         password: "Boticario@@24",
         forwardAuthToken: false
@@ -807,12 +823,9 @@ async function _listCalculateReceiptDate(listCalculateReceiptDate) {
    * @type {FactoryDate}
    */
   let payloadFactoryDate = {}
-
   payloadFactoryDate.Idheader = 'X'
   payloadFactoryDate.items = listCalculateReceiptDate
-
   const result = await ibpIntegrationConn.calculateFactoryDate(payloadFactoryDate)
-
   return result.items
 }
 
@@ -869,6 +882,6 @@ function vlNodetype(LocExt) {
         LocExt[i]
       )
     }
-    return LocExtaux
   }
+  return LocExtaux
 }

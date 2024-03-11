@@ -16,13 +16,13 @@
             "schema": "S4HANA",
             "object": "VT_MARC"
         }
-    },       
+    },
     "IBP_COMPRASINBOUND_MARA_EXT": {
         "target": {
             "schema": "S4HANA",
             "object": "VT_/IBP/MARA_EXT"
         }
-    },     
+    },
     "IBP_COMPRASINBOUND_EKKO": {
         "target": {
             "schema": "S4HANA",
@@ -45,35 +45,30 @@
         "target": {
             "object": "VT_MDLA",
             "schema": "S4HANA"
-
         }
     },
     "IBP_COMPRASINBOUND_PARAMETROS": {
         "target": {
             "object": "ZTBC_PARAMS_VLS",
             "schema": "S4HANA"
-
         }
     },
     "IBP_COMPRASINBOUND_T001W": {
         "target": {
             "object": "VT_T001W",
             "schema": "S4HANA"
-
         }
     },
     "IBP_COMPRASINBOUND_EBAN": {
         "target": {
             "object": "VT_EBAN",
             "schema": "S4HANA"
-
         }
     },
     "IBP_COMPRASINBOUND_SOSHEAD": {
         "target": {
             "object": "VT_/IBP/SOSHEAD_EXT",
             "schema": "S4HANA"
-
         }
     }
 }

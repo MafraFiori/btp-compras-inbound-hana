@@ -1,0 +1,8 @@
+{
+    "IBP_COMPRASINBOUND_COMPRANEW": {
+        "target": {
+            "object": "IBP_COMPRANEW_SAIDACOMPRANEW",
+            "schema": "IBP_COMPRANEW"
+        }
+    }
+}

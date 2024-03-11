@@ -50,18 +50,17 @@ class ibpIntegrationConn {
    * @returns {Promise<FactoryDate>} A promise that resolves to an array of FactoryDate objects.
    */
   calculateFactoryDate = async (payload) => {
-
-
     const service = await cds.connect.to('ZGWCA_IBPINTEGRATIONS_SRV')
-    const { HeaderDataFatorSet } = service.entities
-    const result = await this.#external.tx().post(HeaderDataFatorSet).entries(payload)
+    const { HeaderDataFabricaSet } = service.entities
 
-    console.log(result)
-
-
+    try {
+      const result = await this.#external.tx().post(HeaderDataFabricaSet).entries(payload)
+      return result;
+    } catch (err) {
+      // Erro New Relic
+      console.log(`Erro ao acessar calendário de fabrica: ${err.message}`)
+    }
   }
-
-
 }
 
 module.exports = new ibpIntegrationConn()

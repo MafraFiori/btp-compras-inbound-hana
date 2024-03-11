@@ -13,9 +13,6 @@ const { ApplicationEnvironment } = require('../config/env/applicationEnvironment
  */
 class PlantRepository {
 
-    constructor() {
-    }
-
     listAll = async (listLifnr) => {
         return await _listAll(listLifnr)
     }
@@ -42,8 +39,7 @@ async function _listAll(listLifnr) {
                 ekorg,
                 lifnr
                 FROM ${T001W.name} 
-                WHERE mandt = '${ApplicationEnvironment.MandanteSAP}'
-                  AND ${conditionalLifnr}`
+                WHERE ${conditionalLifnr}`
           )
 
           return await service.run(cqlSelect);
