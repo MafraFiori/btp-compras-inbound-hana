@@ -16,6 +16,7 @@ const oScheduleMaterialRepository = require('../repository/scheduleMaterial')
 const oPurchaseRequisitionRepository = require('../repository/purchaseRequisition')
 const oSupplyHeaderRepository = require('../repository/supplyHeader')
 const oPlantRepository = require('../repository/plant')
+const oComprasNewRepository = require('../repository/comprasnew')
 const oSaidaComprasInboundRepository = require('../repository/SaidaComprasInbound')
 const oDelSaidaComprasInboundRepository = require('../repository/DelSaidaComprasInbound')
 
@@ -62,6 +63,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
   let rDataConvert = new Date();
   let lYear, lMonth, lDay;
   let listFactoryDate = [];
+  let ListComprasNew;
+  let ListMarc;
 
   const gsFornecedores = await oParamsRepository.listAll('ZIBP_BADI_FORNECEDOR');
 
@@ -260,7 +263,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
       listsupplyHeader = await oSupplyHeaderRepository.listAll(listPurchaseRequisition);
     }
 
-
     for (let i = 0; i < MarcExt.length; i++) {
 
       if (lkfDestino != 'P') {
@@ -323,6 +325,18 @@ async function buscaComprasInbound(payloadComprasInbound) {
             w_saida.naofixamdbs === 0 &&
             w_saida.naofixaeban === 0) {
             continue
+          }
+        }
+
+        if (lkfDestino === 'R' || lkfDestino === 'T') {
+          ListComprasNew = await oComprasNewRepository.listAll(w_saida.matnr, w_saida.werks, '1')
+
+          if (ListComprasNew.length > 0) {
+            ListMarc = await oMarcRepository.listAll(w_saida.matnr, w_saida.werks)
+
+            if (ListMarc[0].sobsl === 'ZW' || ListMarc[0].sobsl === 'ZP') {
+              w_saida.fonteAnonima = BuscaComprasNew(ListComprasNew, w_saida.matnr, w_saida.werks, w_saida.lifnr, lkfDestino)
+            }
           }
         }
 
@@ -392,6 +406,18 @@ async function buscaComprasInbound(payloadComprasInbound) {
             w_saida.naofixamdbs === 0 &&
             w_saida.naofixaeban === 0) {
             continue
+          }
+        }
+
+        if (lkfDestino === 'R' || lkfDestino === 'T') {
+          ListComprasNew = await oComprasNewRepository.listAll(w_saida.matnr, w_saida.werks, '1')
+
+          if (ListComprasNew.length > 0) {
+            ListMarc = await oMarcRepository.listAll(w_saida.matnr, w_saida.werks)
+
+            if (ListMarc[0].sobsl === 'ZW' || ListMarc[0].sobsl === 'ZP') {
+              w_saida.fonteAnonima = BuscaComprasNew(ListComprasNew, w_saida.matnr, w_saida.werks, w_saida.lifnr, lkfDestino)
+            }
           }
         }
 
@@ -467,6 +493,18 @@ async function buscaComprasInbound(payloadComprasInbound) {
         }
       }
 
+      if (lkfDestino === 'R' || lkfDestino === 'T') {
+        ListComprasNew = await oComprasNewRepository.listAll(w_saida.matnr, w_saida.werks, '1')
+
+        if (ListComprasNew.length > 0) {
+          ListMarc = await oMarcRepository.listAll(w_saida.matnr, w_saida.werks)
+
+          if (ListMarc[0].sobsl === 'ZW' || ListMarc[0].sobsl === 'ZP') {
+            w_saida.fonteAnonima = BuscaComprasNew(ListComprasNew, w_saida.matnr, w_saida.werks, w_saida.lifnr, lkfDestino)
+          }
+        }
+      }
+
       t_saida.push({
         periodenddate: w_saida.periodenddate,
         perioddesc: w_saida.perioddesc,
@@ -483,16 +521,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
         lifnr: w_saida.lifnr,
         kfDestino: w_saida.kfDestino
       })
-    }
-
-    let ListMarc = await oMarcRepository.listAll(t_saida);
-
-    if (lkfDestino === 'R') {
-      // inclusão da função compras new 
-    }
-
-    if (lkfDestino === 'T') {
-      // inclusão da função compras new 
     }
   }
 
@@ -736,6 +764,13 @@ function ConsolidaSaida(t_saida) {
   let t_saida_c = [];
 
   for (let i = 0; i < t_saida.length; i++) {
+
+    if (t_saida[i].kfDestino == 'R' || t_saida[i].kfDestino === 'T') {
+      if (t_saida[i].lifnr === '') {
+        continue
+      }
+    }
+
     if (t_saida_c.length === 0) {
       t_saida_c.push(t_saida[i])
     } else {
@@ -884,4 +919,36 @@ function vlNodetype(LocExt) {
     }
   }
   return LocExtaux
+}
+
+function BuscaComprasNew(ListComprasNew, matnr, werks, lifnr, kfDestino) {
+
+  let fntAnomima = 'X'
+
+  for (let i = 0; i < ListComprasNew.length; i++) {
+
+    if (kfDestino === 'R') {
+      if (ListComprasNew[i].prdid === matnr &&
+        ListComprasNew[i].locid === werks &&
+        ListComprasNew[i].sourcetype === 'U' &&
+        ListComprasNew[i].loekz === ' ' &&
+        ListComprasNew[i].zeordlifnr === 'SIM' &&
+        ListComprasNew[i].notkz === ' ') {
+        fntAnomima = ' '
+      }
+    }
+
+    if (kfDestino === 'T') {
+      if (ListComprasNew[i].prdid === matnr &&
+        ListComprasNew[i].locid === werks &&
+        ListComprasNew[i].lifnr === lifnr &&
+        ListComprasNew[i].sourcetype === 'P' &&
+        ListComprasNew[i].loekz === ' ' &&
+        ListComprasNew[i].zeordlifnr === 'SIM' &&
+        ListComprasNew[i].notkz === ' ') {
+        fntAnomima = ' '
+      }
+    }
+  }
+  return fntAnomima
 }

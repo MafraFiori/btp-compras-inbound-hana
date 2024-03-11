@@ -1,6 +1,5 @@
-/using {IBP_COMPRASINBOUND as ComprasInbound} from '../src/db/schema';
+using {IBP_COMPRASINBOUND as ComprasInbound} from '../src/db/schema';
 @path: '/comprasInboundService'
-
 service comprasInboundService {
     entity SaidaComprasInbound as projection on ComprasInbound.SaidaComprasInbound
 
@@ -8,6 +7,11 @@ service comprasInboundService {
         Success : Boolean
     };
 }
+
+//using {IBP_COMPRASINBOUND as ComprasInbound} from '../src/db/schema';
+//service SaidaDados {
+//    entity SaidaComprasInbound as projection on ComprasInbound.SaidaComprasInbound;
+//}
 
 service EntradaDados {
     entity LOC_EXT             as select from ComprasInbound.LOC_EXT;

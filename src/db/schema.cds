@@ -157,6 +157,7 @@ entity MDLA : mandt {
 entity COMPRANEW {
   key prdid           : String(20);
   key locid           : String(20);
+  key logica          : String(1);
       sourceid        : String(66);
       sourcetype      : String(1);
       pminlotsize     : String(30);
