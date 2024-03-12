@@ -2,7 +2,6 @@ using {IBP_COMPRASINBOUND as ComprasInbound} from '../src/db/schema';
 @path: '/comprasInboundService'
 service comprasInboundService {
     entity SaidaComprasInbound as projection on ComprasInbound.SaidaComprasInbound
-
     function ComprasInboundCall() returns {
         Success : Boolean
     };

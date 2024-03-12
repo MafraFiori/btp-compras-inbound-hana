@@ -168,7 +168,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
       return json
     });
 
-  //listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
+  listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
 
 
 
@@ -840,7 +840,7 @@ function generateDestination() {
 
       const destinationLocal = {
         name: 'S4HANALOCAL',
-        url: "http://s4qasapp2.sap.grupoboticario.digital:80",
+        url: "http://s4qasapp2.sap.grupoboticario.digital:443",
         username: "ANTONIOMJ",
         password: "Boticario@@24",
         forwardAuthToken: false
@@ -861,7 +861,13 @@ async function _listCalculateReceiptDate(listCalculateReceiptDate) {
   payloadFactoryDate.Idheader = 'X'
   payloadFactoryDate.items = listCalculateReceiptDate
   const result = await ibpIntegrationConn.calculateFactoryDate(payloadFactoryDate)
-  return result.items
+
+  if (!result) {
+    return listCalculateReceiptDate
+  } else {
+    return result.items
+  }
+
 }
 
 function formatFromDateSapToDateObject(date) {

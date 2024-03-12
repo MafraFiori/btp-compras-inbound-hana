@@ -15,7 +15,7 @@ permissions: write-all
 env:
   has_connectivity: true
   has_destination: true
-  app_name: ibp-compras-inbound-hana # IMPORTANTE: Trocar o nome do aplicativo aqui
+  app_name: ibp-compras-inbound # IMPORTANTE: Trocar o nome do aplicativo aqui
   aws_region: us-east-1
   aws_role: arn:aws:iam::837663801964:role/github_actions-ecr_access
   sm_aws_role: arn:aws:iam::837663801964:role/github_actions-secrets_access
