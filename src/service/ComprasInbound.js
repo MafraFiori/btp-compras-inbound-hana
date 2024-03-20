@@ -147,31 +147,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
     rDataConvert = lYear + lMonth + lDay
   }
 
-  const calculoReceiptDate = {
-    Datacompra: formatFromDateSapToDateObject(rData),
-    Idfabrica: 'BR',
-    Prazodias: '3',
-    Datafinal: undefined,
-    Idheader: 'X'
-  }
-
-  let listCalculateReceiptDate = []
-  listCalculateReceiptDate.push(calculoReceiptDate)
-
-  // Function to reduce the same values in a object json
-  listCalculateReceiptDate = listCalculateReceiptDate
-    .map(e => JSON.stringify(e))
-    .reduce((acc, cur) => (acc.includes(cur) || acc.push(cur), acc), [])
-    .map(e => {
-      let json = JSON.parse(e)
-      json.Datacompra = new Date(json.Datacompra)
-      return json
-    });
-
-  listCalculateReceiptDate = await _listCalculateReceiptDate(listCalculateReceiptDate)
-
-
-
   // Montagem saida para gravação
   t_saida = []
   let w_saida = []
@@ -281,6 +256,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
         let lv_preriod = FindTimePRF(tTimePrf, rData)
         w_saida.periodenddate = lv_preriod[0]
+        w_saida.webaz = rLifnt.webaz
         w_saida.perioddesc = lv_preriod[1]
 
         if (rLifnt.fixkz != '') {
@@ -354,7 +330,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
           matnr: w_saida.matnr,
           werks: w_saida.werks,
           lifnr: w_saida.lifnr,
-          kfDestino: w_saida.kfDestino
+          kfDestino: w_saida.kfDestino,
+          webaz: w_saida.webaz
         })
 
 
@@ -372,6 +349,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
         lv_preriod = FindTimePRF(tTimePrf, rData)
         w_saida.periodenddate = lv_preriod[0]
+        w_saida.webaz = rLifnt.webaz
         w_saida.perioddesc = lv_preriod[1]
 
         // Incluir a função de validação de data de recebimento para o campo rData
@@ -435,7 +413,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
           matnr: w_saida.matnr,
           werks: w_saida.werks,
           lifnr: w_saida.lifnr,
-          kfDestino: w_saida.kfDestino
+          kfDestino: w_saida.kfDestino,
+          webaz: w_saida.webaz
         })
       }
 
@@ -462,6 +441,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
 
       lv_preriod = FindTimePRF(tTimePrf, rData)
       w_saida.periodenddate = lv_preriod[0]
+      w_saida.webaz = rLifnt.webaz
       w_saida.perioddesc = lv_preriod[1]
       w_saida.kfDestino = lkfDestino
 
@@ -519,10 +499,13 @@ async function buscaComprasInbound(payloadComprasInbound) {
         matnr: w_saida.matnr,
         werks: w_saida.werks,
         lifnr: w_saida.lifnr,
-        kfDestino: w_saida.kfDestino
+        kfDestino: w_saida.kfDestino,
+        webaz: w_saida.webaz
       })
     }
   }
+
+  receipDate(t_saida)
 
   const DeleteAll = await oDelSaidaComprasInboundRepository.DeleteAll(t_saida);
 
@@ -539,8 +522,6 @@ async function buscaComprasInbound(payloadComprasInbound) {
 /**
  * Functions belows are used to help the main function.
  */
-
-
 /**
  * Private function of montaKeyMDBSX
  * @param MarcExt
@@ -837,12 +818,13 @@ function generateDestination() {
       registerDestination(destination, { useCache: true });
     } else {
       const authenticationLocal = (process.env.S4HANALOCAL);
+      const myauthentication = authenticationLocal.split('"');
 
       const destinationLocal = {
         name: 'S4HANALOCAL',
-        url: "http://s4qasapp2.sap.grupoboticario.digital:443",
-        username: "ANTONIOMJ",
-        password: "Boticario@@24",
+        url: myauthentication[13],
+        username: myauthentication[3],
+        password: myauthentication[7],
         forwardAuthToken: false
       };
 
@@ -867,7 +849,6 @@ async function _listCalculateReceiptDate(listCalculateReceiptDate) {
   } else {
     return result.items
   }
-
 }
 
 function formatFromDateSapToDateObject(date) {
@@ -957,4 +938,74 @@ function BuscaComprasNew(ListComprasNew, matnr, werks, lifnr, kfDestino) {
     }
   }
   return fntAnomima
+}
+
+function receipDate(t_Saida) {
+
+  let calculoReceiptDate = []
+  let t_saidaAux = []
+
+  for (let i = 0; i < t_saida.length; i++) {
+    calculoReceiptDate.push({
+      Datacompra: t_saida[i].periodenddate,
+      Idfabrica: 'BR',
+      Prazodias: t_saida[i].webaz,
+      Datafinal: undefined,
+      Idheader: 'X'
+    })
+
+    t_saidaAux.push({
+      periodenddate: t_saida[i].periodenddate,
+      perioddesc: t_saida[i].perioddesc,
+      sourceid: t_saida[i].sourceid,
+      fixamdbs: t_saida[i].fixamdbs,
+      naofixamdbs: t_saida[i].naofixamdbs,
+      fixamdla: t_saida[i].fixamdla,
+      naofixamdla: t_saida[i].naofixamdla,
+      fixaeban: t_saida[i].fixaeban,
+      naofixaeban: t_saida[i].naofixaeban,
+      fixatotal: t_saida[i].naofixaeban,
+      matnr: t_saida[i].matnr,
+      werks: t_saida[i].werks,
+      lifnr: t_saida[i].lifnr,
+      kfDestino: t_saida[i].kfDestino
+    })
+  }
+
+  t_saida = t_saidaAux
+
+  let listCalculateReceiptDate = []
+  listCalculateReceiptDate.push(calculoReceiptDate)
+
+  // Function to reduce the same values in a object json
+  listCalculateReceiptDate = listCalculateReceiptDate
+    .map(e => JSON.stringify(e))
+    .reduce((acc, cur) => (acc.includes(cur) || acc.push(cur), acc), [])
+    .map(e => {
+      let json = JSON.parse(e)
+      json.Datacompra = new Date(json.Datacompra)
+      return json
+    });
+
+  listCalculateReceiptDate = _listCalculateReceiptDate(listCalculateReceiptDate)
+
+  if (listCalculateReceiptDate[0]) {
+
+    for (let i = 0; i < t_saida.length; i++) {
+      for (let j = 0; i < listCalculateReceiptDate.length; j++) {
+        let lDateRec = listCalculateReceiptDate[j].Datacompra.replaceAll('/', '')
+        lDateRec = new Date(parseInt(lDateRec.substr(5, 13)))
+        lYear = lDateRec.getFullYear()
+        lYear = ('0000' + lYear).slice(-4)
+        lMonth = lDateRec.getMonth() + 1
+        lMonth = ('00' + lMonth).slice(-2)
+        lDay = lDateRec.getDate()
+        lDay = ('00' + lDay).slice(-2)
+
+        t_saida.periodenddate = lDateRec      
+      }
+    }
+  }
+
+  return t_Saida
 }
