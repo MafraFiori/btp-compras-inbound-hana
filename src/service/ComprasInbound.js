@@ -166,9 +166,8 @@ async function buscaComprasInbound(payloadComprasInbound) {
       lkfDestino = 'T'
     }
 
-
+    logger.info("Execução KF_Destino: ", lkfDestino)
     console.log("Execução KF_Destino: ", lkfDestino)
-
 
     if (lkfDestino != 'P') {
       listScheduleMaterialMDBS = await oScheduleMaterialRepository.findListByFilters(
@@ -514,6 +513,7 @@ async function buscaComprasInbound(payloadComprasInbound) {
     const SaveAll = await oSaidaComprasInboundRepository.SaveAll(t_saida);
   }
 
+  logger.info("Final de Execução")
   console.log("Final de Execução")
 
 }
@@ -817,11 +817,11 @@ function generateDestination() {
 
       registerDestination(destination, { useCache: true });
     } else {
-      const authenticationLocal = (process.env.S4HANALOCAL);
+      const authenticationLocal = (process.env.S4HANA_IBP);
       const myauthentication = authenticationLocal.split('"');
 
       const destinationLocal = {
-        name: 'S4HANALOCAL',
+        name: 'S4HANA_IBP',
         url: myauthentication[13],
         username: myauthentication[3],
         password: myauthentication[7],
@@ -944,10 +944,28 @@ function receipDate(t_Saida) {
 
   let calculoReceiptDate = []
   let t_saidaAux = []
+  let t_perioddate = []
+  let lv_regs = 0
 
   for (let i = 0; i < t_saida.length; i++) {
+    for (let j = 0; j < t_perioddate.length; j++) {
+      if (t_perioddate[j].Datacompra === t_saida[i].periodenddate) {
+        lv_regs = lv_regs + 1
+      }
+    }
+    if (lv_regs === 0) {
+      t_perioddate.push({
+        Datacompra: t_saida[i].periodenddate,
+        Datacompra_new: t_saida[i].periodenddate_new
+      })
+    }
+
+    lv_regs = 0
+  }
+
+  for (let i = 0; i < t_perioddate.length; i++) {
     calculoReceiptDate.push({
-      Datacompra: t_saida[i].periodenddate,
+      Datacompra: t_perioddate[i].Datacompra,
       Idfabrica: 'BR',
       Prazodias: t_saida[i].webaz,
       Datafinal: undefined,
@@ -1002,7 +1020,7 @@ function receipDate(t_Saida) {
         lDay = lDateRec.getDate()
         lDay = ('00' + lDay).slice(-2)
 
-        t_saida.periodenddate = lDateRec      
+        t_saida.periodenddate = lDateRec
       }
     }
   }

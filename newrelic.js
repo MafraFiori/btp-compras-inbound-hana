@@ -1,7 +1,7 @@
 'use strict'
 exports.config = {
     agent_enabled: process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'development',
-    app_name: ['btp-compras-inbound-hana'],
+    app_name: ['ibp-compras-inbound'],
     license_key: process.env.NEW_RELIC_LICENSE_KEY,
     distributed_tracing: {
         enabled: true

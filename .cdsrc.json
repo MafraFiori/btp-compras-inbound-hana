@@ -33,7 +33,7 @@
       "csrfInBatch": true,
       "model": "src/config/sap/ZGWCA_IBPINTEGRATIONS_SRV",
       "credentials": {
-        "destination": "S4HANALOCAL",
+        "destination": "S4HANA_IBP",
         "path": "/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV",
         "requestTimeout": 300000
       }

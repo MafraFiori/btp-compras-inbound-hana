@@ -16,7 +16,7 @@
     "@sap/xssec": "^3",
     "dotenv": "^16.4.5",
     "express": "^4",
-    "newrelic": "^11.5.0",
+    "newrelic": "^11.14.0",
     "passport": "^0",
     "winston": "^3.11.0"
   },
@@ -43,7 +43,7 @@
         "model": "srv/external/ZGWCA_IBPINTEGRATIONS_SRV",
         "credentials": {
           "[development]": {
-            "destination": "S4HANALOCAL",
+            "destination": "S4HANA_IBP",
             "path": "/sap/opu/odata/sap/ZGWCA_IBPINTEGRATIONS_SRV",
             "requestTimeout": 300000
           }
