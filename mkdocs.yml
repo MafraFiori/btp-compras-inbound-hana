@@ -1,5 +1,5 @@
 site_name: 'example-docs'
-edit_uri: 'https://github.com/grupoboticario/btp-compras-inbound-hana/edit/main/docs/'
+edit_uri: 'https://github.com/grupoboticario/btp-compras-inbound-hana/edit/develop/docs/'
 
 nav:
   - Home: README.md
