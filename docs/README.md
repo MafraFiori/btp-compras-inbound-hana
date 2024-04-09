@@ -143,6 +143,7 @@ Neste desenvolvimento houve a necessidade de acessar a tabela compras New gerada
 Seleção de dados:
 
 No diretório Repository estão todas as leituras necessárias para compor a tabela de saída:
+
 ![gb](./Repository.jpg)
 
 Sinonimos utilizados:
