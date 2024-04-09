@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@cap-js/sqlite": "^1",
-    "@techdocs/cli": "^1.2.0"
+    "@techdocs/cli": "^1.8.8"
   },
   "scripts": {
     "start": "cds-serve",

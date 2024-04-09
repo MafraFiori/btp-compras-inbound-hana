@@ -1,0 +1,14 @@
+site_name: 'example-docs'
+edit_uri: 'https://github.com/grupoboticario/btp-compras-inbound-hana/edit/main/docs/'
+
+nav:
+  - Home: README.md
+  - Sample Page: sample-page.md
+
+plugins:
+  - techdocs-core
+  - kroki:
+      ServerURL: 'https://dev.gb.tech/api/proxy/kroki'
+      FencePrefix: ''
+
+extra_css: [custom.css]
