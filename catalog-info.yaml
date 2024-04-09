@@ -10,6 +10,8 @@ metadata:
     argocd/app-selector: app=btp-compras-inbound-ibp
     argocd/proxy-url: /argocd/demanda-abastecimento
     newrelic/entity-name: btp-compras-inbound-ibp
+    backstage.io/techdocs-ref: >-
+      url:https://github.com/grupoboticario/btp-compras-inbound-hana
 spec:
   lifecycle: experimental
   type: service
