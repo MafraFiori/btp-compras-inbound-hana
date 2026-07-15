@@ -226,7 +226,7 @@ jobs:
       # Deploy connectitvity if this required.
       - name: Deploy Connectivity
         if: env.has_connectivity == 'true'
-        uses: Azure/k8s-deploy@v3.1
+        uses: Azure/k8s-deploy@v4.9
         with:
           action: deploy
           namespace: ${{ env.app_name }}
@@ -237,7 +237,7 @@ jobs:
       # Deploy destination if this required.
       - name: Deploy Destination
         if: env.has_destination == 'true'
-        uses: Azure/k8s-deploy@v3.1
+        uses: Azure/k8s-deploy@v4.9
         with:
           action: deploy
           namespace: ${{ env.app_name }}
@@ -247,7 +247,7 @@ jobs:
 
        # Deploy connectitvity if this required.
       - name: Deploy Hana Binding
-        uses: Azure/k8s-deploy@v3.1
+        uses: Azure/k8s-deploy@v4.9
         with:
           action: deploy
           namespace: ${{ env.app_name }}
@@ -257,7 +257,7 @@ jobs:
 
       # Deploy Normal
 
-      - uses: Azure/k8s-deploy@v3.1
+      - uses: Azure/k8s-deploy@v4.9
         with:
           action: deploy
           namespace: ${{ env.app_name }}
