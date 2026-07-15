@@ -32,12 +32,12 @@ jobs:
     runs-on: [self-hosted, vs-demanda-abastecimento]
     environment: ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ github.event_name == 'pull_request_target' }}
         with:
           ref: ${{ github.event.pull_request.head.ref }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ github.event_name != 'pull_request_target' }}
 
       - name: Add npm bin to PATH
@@ -102,12 +102,12 @@ jobs:
     runs-on: [self-hosted, vs-demanda-abastecimento]
     environment: dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ github.event_name == 'pull_request_target' }}
         with:
           ref: ${{ github.event.pull_request.head.ref }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: ${{ github.event_name != 'pull_request_target' }}
 
       - name: Kubectl tool installer
