@@ -178,6 +178,9 @@ async function buscaComprasInbound(payloadComprasInbound) {
         ParmPstyp
       )
 
+      logger.info("Registros lidos em MDBS: ", listScheduleMaterialMDBS.length)
+      console.log("Registros lidos em MDBS: ", listScheduleMaterialMDBS.length)
+
       listScheduleMaterialMDLA = await oScheduleMaterialRepository.findListByFilters(
         'MDLA',
         listMaterialPlant,
@@ -186,12 +189,18 @@ async function buscaComprasInbound(payloadComprasInbound) {
         ParmPstyp
       )
 
+      logger.info("Registros lidos em MDBS: ", listScheduleMaterialMDLA.length)
+      console.log("Registros lidos em MDBS: ", listScheduleMaterialMDLA.length)
+
       listPurchaseRequisition = await oPurchaseRequisitionRepository.findListByFilters(
         lkfDestino,
         listMaterialPlant,
         listFactoryDate,
         ParmPstyp
       )
+
+      logger.info("Registros lidos em EBAN: ", listPurchaseRequisition.length)
+      console.log("Registros lidos em EBAN: ", listPurchaseRequisition.length)
 
       // Create tables with Lifnr 
       let listLifnr =
